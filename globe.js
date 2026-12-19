@@ -1,5 +1,5 @@
-import { cycle, duration, start, sample, mix, smooth, flightOverlay } from './tour.js'
-import { probe, inspector } from './probe.js'
+import { cycle, interval, start, sample, mix, smooth, flightOverlay } from './tour.js'
+import { inspector } from './probe.js'
 
 // Orthographic ray/sphere intersection. Both layers use the same surface coordinates.
 const fragment = `#version 300 es
@@ -123,25 +123,25 @@ function software(canvas) {
 export function initGlobe(canvas) {
   const gl=canvas.getContext('webgl2',{depth:false,antialias:false})
   let draw=gl ? webgl(gl) : software(canvas)
-  const overlay=flightOverlay(probe(document.querySelector('#probe')))
+  const overlay=flightOverlay()
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
   const play=document.querySelector('#play')
   const scrub=document.querySelector('#scrub')
   const buttons=document.querySelectorAll('[data-layer]')
   const label=document.querySelector('#map-note')
-  const state={blend:0}
+  const state={blend:0,zoom:.9}
   let seconds=start, playing=!motion.matches, visible=true
   let last=0, frame, drag, lost=false, rejoin, desired, failed, width=canvas.clientWidth
   const maps={}, loading={}
 
-  // The camera makes one smoothly looping circuit across four distinct passes.
+  // Move the camera between encounters and keep both layers registered.
   function follow(pass) {
-    for(const key of ['yaw','pitch','zoom']) state[key]=pass[key]
-    const phase=(seconds-start+cycle)%16
-    state.blend=maps.infrared ? smooth((phase-5.5)/2.5)*(1-smooth((phase-13.5)/2.5)) : 0
+    for(const key of ['yaw','pitch']) state[key]=pass[key]
+    const phase=(seconds-start+interval)%interval
+    state.blend=maps.infrared ? smooth((phase-5.5)/2.5)*(1-smooth((phase-14.5)/2.5)) : 0
     if (rejoin) {
       const weight=1-smooth(rejoin.age/1.4)
-      for (const key of ['yaw','pitch','zoom','blend']) {
+      for (const key of ['yaw','pitch','blend']) {
         state[key]+=rejoin[key]*weight
       }
       if (!weight) rejoin=null
@@ -182,7 +182,7 @@ export function initGlobe(canvas) {
     state.size=size
     draw(maps,state)
     describe()
-    overlay(pass,state,seconds,width)
+    overlay(pass,state,width)
     if (playing) update()
   }
   function playback() {
@@ -205,7 +205,7 @@ export function initGlobe(canvas) {
     const manual={...state}
     follow(sample(seconds))
     rejoin={age:0}
-    for (const key of ['yaw','pitch','zoom','blend']) rejoin[key]=manual[key]-state[key]
+    for (const key of ['yaw','pitch','blend']) rejoin[key]=manual[key]-state[key]
     rejoin.yaw=Math.atan2(Math.sin(rejoin.yaw),Math.cos(rejoin.yaw))
     playing=true
     playback()
@@ -224,9 +224,9 @@ export function initGlobe(canvas) {
   }
   scrub.oninput=()=>{
     pause()
-    seek(Math.floor(seconds/duration)*duration+Number(scrub.value)/1000)
+    seek(Math.floor(seconds/interval)*interval+Number(scrub.value)/1000)
   }
-  document.querySelector('#skip').onclick=()=>seek((Math.floor(seconds/duration)+1)*duration+start)
+  document.querySelector('#skip').onclick=()=>seek((Math.floor(seconds/interval)+1)*interval+start)
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true})
   canvas.addEventListener('webglcontextrestored',()=>{draw=webgl(gl);lost=false;last=0;update()})
   new ResizeObserver(()=>{width=canvas.clientWidth;update()}).observe(canvas)
@@ -286,7 +286,7 @@ export function initGlobe(canvas) {
   canvas.addEventListener('lostpointercapture',()=>{drag=null})
   function control(action){
     pause()
-    if(action==='reset') seek(start)
+    if(action==='reset') { state.zoom=.9; seek(start) }
     else state.zoom=Math.max(.55,Math.min(3,state.zoom*(action==='in'?1.25:.8)))
     update()
   }

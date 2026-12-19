@@ -4,7 +4,9 @@ Visualizations and analysis of public NASA data from deep space probes.
 
 [Explore Enceladus](https://icy-worlds.pages.dev/) · [Design guide](BRAND.md)
 
-The homepage replays four separate flybys on a 64-second loop. A moving camera sweeps between hemispheres while the visible and infrared maps crossfade. The solid cobalt line shows the path traveled and the dashed section shows what comes next. The fine ellipses behind the globe are decorative.
+The homepage replays four separate flybys on a 76-second loop. Each pass lasts 16 seconds at a fixed viewpoint, followed by a three-second turn to the next encounter. Only the visitor controls zoom. The visible and infrared maps crossfade at the same scale.
+
+The arrow shows the direction of flight. The solid cobalt line shows the path traveled and the dashed section shows what comes next. A mint diamond marks the instant of minimum distance from the center of Enceladus. The countdown gives mission seconds relative to that moment.
 
 Pause the tour or drag its timeline to inspect a moment. Dragging the globe, using the arrow keys, choosing a layer or zooming pauses playback. Press Home to reset to the opening view. Choose **Inspect Cassini** to rotate and zoom the spacecraft separately. With reduced motion enabled the tour starts paused.
 
@@ -17,11 +19,11 @@ Pause the tour or drag its timeline to inspect a moment. Dragging the globe, usi
 | E17 | 2012-03-27 18:30:09 | ±48 s | 6× |
 | E5 | 2008-10-09 19:06:39 | ±24 s | 3× |
 
-[Flight samples](flights.json) come from [NASA/JPL NAIF reconstructed spacecraft kernels](https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/spk/). Each record identifies the kernel and time of minimum center distance. Positions are geometric kilometers relative to Enceladus in the rotating IAU_ENCELADUS frame. The renderer linearly interpolates two-second samples and projects them in the same camera frame as the 252 km sphere. The view moves for clarity. The order is chosen for a smooth camera loop and omits the intervening Saturn orbits.
+[Flight samples](flights.json) come from [NASA/JPL NAIF reconstructed spacecraft kernels](https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/spk/). Each record identifies the kernel and time of minimum center distance. Positions are geometric kilometers relative to Enceladus in the rotating IAU_ENCELADUS frame. The renderer linearly interpolates two-second samples and projects them in the same camera frame as the 252 km sphere. The replay omits the intervening Saturn orbits.
 
-The [NASA VTAD model](https://science.nasa.gov/resource/cassini-3d-model/) is enlarged so the antenna and instruments are visible. The mesh uses simplified materials and an illustrative attitude. The flyby dates do not date individual pixels of the global maps.
+The enlarged [Cassini illustration](public/cassini.svg) faces the projected center of the moon to make the target clear. Its pointing is illustrative. The separate 3D viewer renders the [NASA VTAD model](https://science.nasa.gov/resource/cassini-3d-model/) in the same flat palette. The flyby dates do not date individual pixels of the global maps.
 
-To reproduce the trajectory samples and packed mesh, install NumPy and SpiceyPy and run `python3 scripts/flight.py`. The script downloads the four SPKs, planetary constants, leap seconds and NASA glTF into a temporary cache. No SPICE package or remote data fetch is required at runtime. On browsers without WebGL the site uses a software sphere and a still render of the same model.
+To reproduce the trajectory samples and packed mesh, install NumPy and SpiceyPy and run `python3 scripts/flight.py`. The script downloads the four SPKs, planetary constants, leap seconds and NASA glTF into a temporary cache. No SPICE package or remote data fetch is required at runtime. On browsers without WebGL the site uses a software sphere and the vector illustration.
 
 ## Data and interpretation
 

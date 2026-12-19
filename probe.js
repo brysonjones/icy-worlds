@@ -29,15 +29,19 @@ void main() {
   vec3 N = normalize(n);
   if (N.z < 0.) N *= -1.;
   vec3 L = normalize(vec3(-.55,.8,.45));
-  float key = max(0.,dot(N,L));
-  float edge = pow(1.-N.z, 3.);
-  float shine = pow(max(0.,dot(N,normalize(L+vec3(0,0,1)))),18.);
-  bool gold = id==2 || id==4;
-  bool dark = id==1 || id==5 || id==6 || id==8;
-  vec3 base = id==3 ? vec3(.93,.96,.99) : vec3(.5,.59,.66);
-  if(gold) base=vec3(1.,.65,.19);
-  if(dark) base=vec3(.115,.16,.22);
-  vec3 rgb = base*(.48+.69*key) + shine*(dark?.18:.44) + vec3(.16,.20,.26)*edge;
+  // Flat bands of Glacier ink preserve the poster's shapes at every angle.
+  float light = dot(N,L);
+  vec3 navy = vec3(.031,.184,.286);
+  vec3 teal = vec3(0.,.435,.451);
+  vec3 mint = vec3(.471,.839,.745);
+  vec3 blue = vec3(.098,.286,.682);
+  vec3 iris = vec3(.404,.451,.812);
+  vec3 paper = vec3(.87,.95,.94);
+  vec3 rgb = light>.35 ? mint : teal;
+  if (id==3) rgb = light>.17 ? paper : (light>-.15 ? mint : iris);
+  if (id==2 || id==4) rgb = light>.68 ? mint : (light>.02 ? blue : navy);
+  if (id==1 || id==5 || id==6 || id==8) rgb = light>.62 ? teal : navy;
+  if (N.z<.15) rgb=navy;
   color = vec4(rgb,1.);
 }`
 
@@ -80,7 +84,7 @@ function renderer(gl, data) {
   }
 }
 
-export function probe(canvas) {
+function probe(canvas) {
   const gl = canvas.getContext('webgl2',{antialias:true,alpha:true})
   let draw, last
   function load() {

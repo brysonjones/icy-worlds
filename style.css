@@ -104,15 +104,12 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
   justify-items: center;
   gap: clamp(14px, 2svh, 38px);
 }
-/* The outer ring extends 26 units past the 800-unit SVG viewBox. */
 .planet {
   width: var(--map-size);
   aspect-ratio: 1;
   position: relative;
-  margin-bottom: calc(var(--map-size) * 26 / 800);
 }
 .print { width: 100%; overflow: visible; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.trails { opacity: .92; }
 #globe {
   width: 100%;
   height: 100%;
@@ -182,7 +179,6 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 @media (prefers-reduced-motion: no-preference) {
   .intro, .invitation { animation: arrive .45s ease-out both; }
   .invitation { animation-delay: .08s; }
-  .trails { animation: sweep .7s ease-out both; }
   @supports (animation-timeline: view()) {
     .distant { animation: drift linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
   }
@@ -192,7 +188,6 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
   .poster * { transition: none !important; }
 }
 @keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
-@keyframes sweep { from { opacity: 0; transform: translateX(52px); } }
 @keyframes drift { to { transform: translateY(35px); } }
 
 @media (max-width: 760px) and (max-height: 710px) {
@@ -214,12 +209,13 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 
 /* The replay uses the same camera and timeline as the surface. */
 .planet { isolation:isolate; }
-.orbit { opacity:.45; }
 .track,.spacecraft { position:absolute; pointer-events:none; }
 .track { width:126%; height:110%; inset:-5% -13%; }
 .spacecraft {
-  left:0; top:0; width:68%; aspect-ratio:1; opacity:0;
-  filter:drop-shadow(0 1px 1px #082f4960) drop-shadow(0 0 2px #def2ef);
+  left:0; top:0; width:clamp(44px,19%,126px); aspect-ratio:1; opacity:0;
+  translate:-50% -50%;
+  filter:drop-shadow(1px 0 0 var(--paper)) drop-shadow(-1px 0 0 var(--paper))
+    drop-shadow(0 1px 0 var(--paper)) drop-shadow(0 -1px 0 var(--paper));
 }
 #probe { display:block; width:100%; height:100%; }
 .tour {
@@ -241,6 +237,12 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 .flight-title,.flight-detail { display:flex; align-items:center; justify-content:space-between; gap:5px; }
 .flight-title strong { font-size:16px; }
 #speed { color:var(--accent); }
+#phase { display:flex; align-items:center; gap:6px; }
+#phase::before {
+  content:""; width:6px; height:6px; transform:rotate(45deg);
+  background:var(--highlight); border:1.5px solid var(--ink);
+}
+@media (max-width:365px) { .flight-title strong { font-size:14px; } #date { font-size:11px; } }
 .flight-detail { font-size:12px; }
 #scrub {
   display:block; margin:0; width:100%; height:22px; cursor:pointer;
@@ -269,7 +271,8 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 #viewer h2 { font:400 clamp(30px,4vw,55px)/1 var(--display); margin:0; text-transform:uppercase; }
 #viewer canvas {
   display:block; width:100%; aspect-ratio:1; height:auto; touch-action:none; cursor:grab;
-  background:radial-gradient(circle closest-side,transparent 81%,#006f7329 81.25%,transparent 81.75%);
+  filter:drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
+    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink));
 }
 #viewer canvas:active { cursor:grabbing; }
 #viewer a { color:var(--sea); font-weight:500; }
@@ -306,9 +309,8 @@ body:has(dialog[open]) { overflow:hidden; }
   .invitation .explore { padding:.7em; }
 }
 .track { mask-image:linear-gradient(transparent,#000 7% 93%,transparent); }
-.spacecraft canvas { pointer-events:none; }
-#probe[data-ready="false"], #viewer canvas[data-ready="false"] {
-  background: url(/cassini.webp) center / contain no-repeat;
+#viewer canvas[data-ready="false"] {
+  background: url(/cassini.svg) center / contain no-repeat;
 }
 #viewer .zoom-model { display:inline-flex; gap:1px; align-items:center; margin-bottom:10px; }
 .zoom-model button {

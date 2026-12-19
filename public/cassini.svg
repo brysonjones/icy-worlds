@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -64 128 128">
+  <title>Cassini illustrated in the Icy Worlds palette</title>
+  <g stroke="#082f49" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Three radio antennas and the segmented magnetometer boom -->
+    <g fill="none">
+      <path d="M-10 15-51 45M10 15 51 45M0 25V58" stroke="#def2ef" stroke-width="5"/>
+      <path d="M-10 15-51 45M10 15 51 45M0 25V58" stroke-width="2"/>
+    </g>
+    <path d="M13 4 56-9 57-5 14 11Z" fill="#78d6be"/>
+    <path d="m30 0 2 5m10-9 2 5" stroke-width="2"/>
+    <path d="M54-11 61-13 63-5 56-3Z" fill="#1949ae"/>
+    <!-- Engine bells, power units and octagonal bus -->
+    <g fill="#082f49">
+      <path d="M-12 27H-5L-4 40H-16ZM5 27H12L16 40H4Z"/>
+      <path d="M-25 6H25V27H-25Z"/>
+    </g>
+    <path d="M-16-14 10-15 20-7V24L10 33H-10L-20 24V-7Z" fill="#1949ae"/>
+    <path d="M-10-13H9V32H-10Z" fill="#78d6be"/>
+    <path d="M-20-7H20V3H-20Z" fill="#006f73"/>
+    <path d="M-6-6H5V1H-6Z" fill="#def2ef" stroke="none"/>
+    <path d="M-6 9H5V21H-6Z" fill="#1949ae"/>
+    <path d="M-16 25H16M-16-17H16V-10H-16Z" fill="#6773cf"/>
+    <g fill="#006f73">
+      <path d="M-29 8H-18V31H-29ZM18 8H29V31H18Z"/>
+    </g>
+    <path d="M-29 14H-18M-29 20H-18M-29 26H-18M18 14H29M18 20H29M18 26H29" stroke="#78d6be" stroke-width="2"/>
+    <path d="M-34-3H-21V6H-34Z" fill="#1949ae"/>
+    <circle cx="-31" cy="1" r="5" fill="#78d6be"/>
+    <!-- Dish, rim and feed tripod -->
+    <path d="M-36-34Q-28-13 0-13T36-34Z" fill="#6773cf"/>
+    <path d="M-36-34Q-29-16 0-15L-11-34Z" fill="#1949ae" stroke="none"/>
+    <ellipse cy="-34" rx="36" ry="10" fill="#def2ef"/>
+    <path d="M-30-32Q-4-43 29-33Q9-23-30-32" fill="#78d6be" stroke="none"/>
+    <path d="M-17-31 0-53 17-31M0-51V-27" fill="none" stroke-width="2.5"/>
+    <circle cy="-54" r="5" fill="#1949ae"/>
+  </g>
+</svg>

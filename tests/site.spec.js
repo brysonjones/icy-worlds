@@ -12,12 +12,7 @@ for(const [width,height] of [[1440,900],[1280,720],[1024,768],[768,1024],[390,84
     await expect(globe).toHaveAttribute('data-map','visible')
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width)
     expect(await page.locator('.explore').evaluate(e=>e.getBoundingClientRect().bottom)).toBeLessThanOrEqual(height+1)
-    const halo=await page.locator('.halo').boundingBox()
-    const note=await page.locator('#map-note').boundingBox()
-    expect(note.y - halo.y - halo.height).toBeGreaterThanOrEqual(5)
-    // The probe's boom can reach the center of the globe on smaller screens.
-    // Compare complete frames even if the mesh arrives later than the map.
-    await expect(page.locator('#probe')).toHaveAttribute('data-ready','true',{timeout:15000})
+    await page.locator('#probe').evaluate(img=>img.decode())
     const box=await globe.boundingBox()
     const cx=box.x+box.width/2,cy=box.y+box.height/2
     // Compare the mapped surface, excluding the separate SVG print behind the globe.
@@ -56,8 +51,7 @@ test('Eclipse artwork and Glacier colors are consistent on old preview links', a
     await page.goto(url)
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(222, 242, 239)')
     await expect(page.locator('.explore')).toHaveCSS('background-color', 'rgb(25, 73, 174)')
-    await expect(page.locator('.orbit ellipse')).toHaveCount(2)
-    await expect(page.locator('.halo circle')).toHaveCount(8)
+    await expect(page.locator('.orbit,.halo')).toHaveCount(0)
     await expect(page.locator('.stars circle')).toHaveCount(46)
   }
   await page.locator('.mast-nav a[href="#flybys"]').click()
@@ -91,13 +85,14 @@ test('Tour autoplays, blends layers, changes flyby and yields to manual input',a
   const globe=page.locator('#globe')
   const scrub=page.locator('#scrub')
   const craft=page.locator('.spacecraft')
-  await expect(page.locator('#probe')).toHaveAttribute('data-ready','true')
+  await page.locator('#probe').evaluate(img=>img.decode())
   await expect(page.getByLabel('Pause tour')).toBeVisible()
   const initial=await craft.evaluate(e=>e.style.transform)
   await expect.poll(()=>craft.evaluate(e=>e.style.transform)).not.toBe(initial)
+  await page.waitForFunction(()=>document.querySelector('#phase').textContent==='Closest approach',null,{timeout:12000})
   await expect(page.locator('#map-note')).toContainText('Blended',{timeout:18000})
   await expect(globe).toHaveAttribute('data-map','infrared',{timeout:10000})
-  await expect(page.locator('#pass')).toHaveText('Cassini · E12',{timeout:15000})
+  await expect(page.locator('#pass')).toHaveText('Cassini · E12',{timeout:23000})
   await expect(globe).toHaveAttribute('data-map','visible',{timeout:12000})
   await page.locator('[data-layer=infrared]').click()
   await expect(globe).toHaveAttribute('data-map','infrared')
@@ -115,13 +110,22 @@ test('Tour autoplays, blends layers, changes flyby and yields to manual input',a
 test('Reduced motion, navigation, scrubbing and inspection',async({page})=>{
   await page.goto('/')
   await expect(page.getByLabel('Play tour')).toBeVisible()
-  await expect(page.locator('#probe')).toHaveAttribute('data-ready','true')
+  await page.locator('#probe').evaluate(img=>img.decode())
   for (const id of ['E12','E17','E5','E21']) {
     await page.getByLabel('Next encounter').click()
     await expect(page.locator('#pass')).toHaveText('Cassini · '+id)
     await page.locator('#scrub').evaluate(e=>{e.value=8000;e.dispatchEvent(new Event('input'))})
     await expect(page.locator('#scrub')).toHaveAttribute('aria-valuetext','Closest approach')
     await expect(page.locator('.spacecraft')).toHaveCSS('opacity','1')
+    await expect(page.locator('#phase')).toHaveText('Closest approach')
+    const pointing = await page.locator('.spacecraft').evaluate(craft=>{
+      const transform = new DOMMatrix(getComputedStyle(craft).transform)
+      const dx = craft.parentElement.clientWidth/2-transform.e
+      const dy = craft.parentElement.clientHeight/2-transform.f
+      // The dish faces up in the unrotated illustration.
+      return (-transform.c*dx-transform.d*dy)/Math.hypot(dx,dy)
+    })
+    expect(pointing).toBeCloseTo(1,4)
   }
   await page.getByText('Inspect Cassini').click()
   const model=page.locator('#viewer canvas')
@@ -144,5 +148,25 @@ test('Each reconstructed pass stays outside the sphere and brackets closest appr
     expect(nearest).toBeGreaterThan(252)
     expect(nearest).toBeLessThan(330)
     expect(distance.indexOf(nearest)).toBe((distance.length-1)/2)
+  }
+})
+
+test('Each flyby stays in one frame and moves forward along its projected path',async()=>{
+  const {sample,projection,interval,cycle}=await import('../tour.js')
+  for(let start=0;start<cycle;start+=interval){
+    const view=sample(start)
+    const project=projection({...view,zoom:.9})
+    const [ax,ay]=project(view.position)
+    const [bx,by]=project(sample(start+16).position)
+    let previous=-Infinity
+    for(let i=0;i<=160;i++){
+      const frame=sample(start+i/10)
+      expect([frame.yaw,frame.pitch]).toEqual([view.yaw,view.pitch])
+      const [x,y]=project(frame.position)
+      const along=(x-ax)*(bx-ax)+(y-ay)*(by-ay)
+      expect(along).toBeGreaterThan(previous)
+      previous=along
+    }
+    expect(sample(start+17.5).turn).toBeCloseTo(.5)
   }
 })
