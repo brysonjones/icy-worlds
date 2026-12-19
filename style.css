@@ -211,3 +211,123 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 @media (min-width: 510px) and (max-width: 760px), (min-width: 761px) and (max-width: 1050px) and (orientation: portrait) {
   .rotate-help span { display: block; }
 }
+
+/* The replay uses the same camera and timeline as the surface. */
+.planet { isolation:isolate; }
+.orbit { opacity:.45; }
+.track,.spacecraft { position:absolute; pointer-events:none; }
+.track { width:126%; height:110%; inset:-5% -13%; }
+.spacecraft {
+  left:0; top:0; width:68%; aspect-ratio:1; opacity:0;
+  filter:drop-shadow(0 1px 1px #082f4960) drop-shadow(0 0 2px #def2ef);
+}
+#probe { display:block; width:100%; height:100%; }
+.tour {
+  display:flex; gap:12px; align-items:center;
+  width:min(100%,385px); grid-area:3 / 1; align-self:start;
+  font-size:13px; font-weight:600; font-variant-numeric:tabular-nums;
+}
+.tour button,#inspect,.viewer-head button {
+  color:var(--ink); background:none; border:0; font:inherit;
+  padding:0; cursor:pointer; min-height:44px; min-width:44px;
+}
+.tour button { display:grid; place-items:center; border-radius:50%; }
+.tour button:hover, .viewer-head button:hover { background:var(--highlight); }
+.tour #play { border:1px solid currentColor; }
+.tour svg { width:20px; height:20px; fill:currentColor; }
+#play .start, #play[data-paused] .pause { display:none; }
+#play[data-paused] .start { display:block; }
+.timing { flex:1; min-width:0; }
+.flight-title,.flight-detail { display:flex; align-items:center; justify-content:space-between; gap:5px; }
+.flight-title strong { font-size:16px; }
+#speed { color:var(--accent); }
+.flight-detail { font-size:12px; }
+#scrub {
+  display:block; margin:0; width:100%; height:22px; cursor:pointer;
+  appearance:none; background:transparent; border:0; padding:0;
+}
+#scrub::-webkit-slider-runnable-track {
+  height:3px; background:linear-gradient(to right,var(--accent) var(--at),#006f733b var(--at));
+}
+#scrub::-moz-range-track { height:3px; background:#006f733b; }
+#scrub::-moz-range-progress { height:3px; background:var(--accent); }
+#scrub::-webkit-slider-thumb {
+  appearance:none; height:11px; width:11px; border-radius:50%; margin-top:-4px; background:var(--accent);
+}
+#scrub::-moz-range-thumb { height:11px; width:11px; border-radius:50%; border:0; background:var(--accent); }
+.invitation #inspect { font-size:clamp(14px,1.12vw,22px); font-weight:750; margin-left:1.35em; }
+#inspect span { margin-left:4px; }
+#inspect:hover { color:var(--accent); }
+#viewer {
+  color:var(--ink); background:var(--paper); width:min(92vw,78svh,660px);
+  padding:clamp(16px,3vw,32px); text-align:center; border:1px solid var(--sea);
+  font:600 14px var(--body);
+}
+#viewer::backdrop { background:#082f49ad; }
+.viewer-head { display:flex; align-items:center; justify-content:space-between; }
+.viewer-head button { font-size:32px; font-weight:400; line-height:1; }
+#viewer h2 { font:400 clamp(30px,4vw,55px)/1 var(--display); margin:0; text-transform:uppercase; }
+#viewer canvas {
+  display:block; width:100%; aspect-ratio:1; height:auto; touch-action:none; cursor:grab;
+  background:radial-gradient(circle closest-side,transparent 81%,#006f7329 81.25%,transparent 81.75%);
+}
+#viewer canvas:active { cursor:grabbing; }
+#viewer a { color:var(--sea); font-weight:500; }
+#viewer p { margin:0 0 10px; }
+body:has(dialog[open]) { overflow:hidden; }
+@media (min-width:1051px), (min-width:761px) and (orientation:landscape) {
+  .poster-layout { grid-template-rows:1fr auto 1fr; }
+  .scene { grid-row:1/4; }
+  .tour { margin-top:clamp(24px,5svh,70px); width:min(95%,400px); }
+}
+@media (max-width:760px), (max-width:1050px) and (orientation:portrait) {
+  .poster-layout { gap:clamp(10px,1.65svh,20px); padding:2svh 0; }
+  .tour { align-self:center; gap:8px; }
+  .invitation #inspect { margin-left:.75em; }
+  .invitation .explore { padding:.85em 1em; gap:.9em; }
+  .poster { --map-size:min(84vw,40svh); }
+}
+@media (max-width:760px) and (max-height:740px) {
+  .poster-layout { gap:9px; padding:10px 0; }
+  .poster { --map-size:min(80vw,32svh); }
+  .invitation p { margin-bottom:8px; }
+}
+@media (max-width:760px) and (max-height:630px) {
+  .poster-layout { gap:6px; padding:6px 0; }
+  .poster { --map-size:29svh; }
+  #moon-name { font-size:9svh; }
+  .destination { margin-bottom:5px; }
+}
+@media (max-width:365px) {
+  .tour { gap:3px; }
+  .flight-detail { font-size:11px; }
+  .invitation #inspect { font-size:12px; margin-left:.35em; }
+  .invitation .explore { font-size:13px; min-height:44px; gap:.45em; }
+  .invitation .explore { padding:.7em; }
+}
+.track { mask-image:linear-gradient(transparent,#000 7% 93%,transparent); }
+.spacecraft canvas { pointer-events:none; }
+#probe[data-ready="false"], #viewer canvas[data-ready="false"] {
+  background: url(/cassini.webp) center / contain no-repeat;
+}
+#viewer .zoom-model { display:inline-flex; gap:1px; align-items:center; margin-bottom:10px; }
+.zoom-model button {
+  width:44px; height:44px; border:1px solid var(--ink); background:none;
+  color:var(--ink); font-size:22px; cursor:pointer;
+}
+.zoom-model button:hover { background:var(--highlight); }
+#viewer .zoom-model .viewer-help { margin:0 18px; font-size:14px; }
+#viewer:has([data-ready="false"]) .zoom-model { display:none; }
+@media(max-height:740px) and (max-width:760px) {
+  .invitation .explore { min-height:44px; padding-block:.63em; }
+  .mast { padding-block:6px; }
+}
+@media(max-height:630px) and (max-width:760px) {
+  .mast { padding-block:3px; }
+}
+@media(min-width:761px) and (max-width:980px) and (orientation:landscape) {
+  .invitation .explore { gap:.6em; padding:1em; }
+  .invitation #inspect { margin-left:.7em; font-size:13px; }
+  .tour { gap:6px; }
+  .flight-detail { font-size:11px; }
+}

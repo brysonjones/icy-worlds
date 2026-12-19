@@ -67,7 +67,6 @@
                 <g class="orbit" transform="translate(400 389) rotate(-25)">
                   <ellipse rx="630" ry="74" stroke="var(--sea)" stroke-width="3"/>
                   <ellipse rx="640" ry="64" stroke="var(--ink)" stroke-width="1.5"/>
-                  <circle cx="-515" cy="43" r="16" fill="var(--accent)"/>
                 </g>
                 <g class="trails">
                   <g class="halo" stroke="var(--sea)" stroke-width="2" transform="translate(400 400)">
@@ -84,8 +83,12 @@
                 </g>
               </svg>
               <canvas id="globe" width="800" height="800" tabindex="0" aria-label="Enceladus surface. Drag or use the arrow keys to rotate."></canvas>
+              <canvas class="track" aria-hidden="true"></canvas>
+              <div class="spacecraft" aria-hidden="true">
+                <canvas id="probe"></canvas>
+              </div>
             </div>
-            <p id="map-note" aria-live="polite">Loading camera mosaic…</p>
+            <p id="map-note">Loading camera mosaic…</p>
             <div class="map-tools">
               <div class="map-layer" role="group" aria-label="Surface map">
                 <button type="button" data-layer="visible" aria-pressed="true">Visible</button>
@@ -110,11 +113,28 @@
               </div>
             </div>
           </div>
+          <div class="tour" role="group" aria-label="Flyby replay">
+            <button id="play" type="button" aria-label="Pause tour">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path class="pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/>
+                <path class="start" d="M6 3 21 12 6 21z"/>
+              </svg>
+            </button>
+            <div class="timing">
+              <div class="flight-title"><strong id="pass">Cassini · E21</strong><span id="speed"></span></div>
+              <input type="range" min="0" max="15999" step="100" aria-label="Flyby time" id="scrub">
+              <div class="flight-detail"><span id="date"></span><span>Probe enlarged</span></div>
+            </div>
+            <button type="button" id="skip" aria-label="Next encounter" title="Next encounter">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5 16 12 4 19zM17 5h3v14h-3z"/></svg>
+            </button>
+          </div>
           <div class="invitation">
             <p>A salty ocean hides beneath the ice. NASA’s Cassini spacecraft flew through its spray.</p>
             <a href="#data" class="explore">Explore the data
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M4 12l8 8 8-8"/></svg>
             </a>
+            <button type="button" id="inspect" aria-haspopup="dialog">Inspect Cassini <span aria-hidden="true">↗</span></button>
           </div>
         </div>
       </section>
@@ -167,7 +187,8 @@
   <details>
     <summary>Flight paths <small>SPICE</small></summary>
     <div>
-      <p>Navigation files show where Cassini was and which way it pointed. Pair them with image times to reconstruct the view from a flyby.</p>
+      <p>Cassini orbited Saturn and swept past Enceladus. The solid blue line traces its path. Dashes show where it goes next.</p>
+      <p>The replay uses four passes from NASA’s tracking data. The camera moves for clarity, and the enlarged probe’s orientation is illustrative.</p>
       <p class="refs"><a href="#flybys">Explore flybys ↓</a>
       <a href="https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/">Navigation files ↗</a></p>
     </div>
@@ -190,10 +211,24 @@
 </section>
 <footer class="library">
   <p>Independent project using public mission data. <a href="https://github.com/brysonjones/icy-worlds">GitHub ↗</a></p>
+  <p><a href="https://science.nasa.gov/resource/cassini-3d-model/">Cassini model · NASA / VTAD ↗</a> &nbsp; · &nbsp; <a href="https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/spk/">Flight paths · NASA / JPL NAIF ↗</a></p>
   <p>Visible mosaic · NASA/JPL/Space Science Institute, with one Voyager frame.<br>
   Infrared composite · NASA/JPL-Caltech/University of Arizona/LPG/CNRS/University of Nantes/Space Science Institute.</p>
   <a href="#overview">Back to Enceladus ↑</a>
 </footer>
     </main>
+    <dialog id="viewer" aria-labelledby="probe-title">
+      <div class="viewer-head">
+        <h2 id="probe-title">Cassini</h2>
+        <button type="button" aria-label="Close model" autofocus>×</button>
+      </div>
+      <canvas tabindex="0" aria-label="Cassini model. Drag or use arrow keys to rotate."></canvas>
+      <div class="zoom-model">
+        <button type="button" aria-label="Zoom out on Cassini">−</button>
+        <p class="viewer-help">Drag or use arrow keys to rotate</p>
+        <button type="button" aria-label="Zoom in on Cassini">+</button>
+      </div><br>
+      <a href="https://science.nasa.gov/resource/cassini-3d-model/">3D model · NASA / VTAD ↗</a>
+    </dialog>
   </body>
 </html>

@@ -51,5 +51,4 @@
 }
 @media (max-height:710px) and (max-width:760px) {
   .scene { row-gap:6px; }
-  .poster { --map-size:min(78vw, 36svh); }
 }

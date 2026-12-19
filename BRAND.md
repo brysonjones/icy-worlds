@@ -26,11 +26,11 @@ Use the six variables in `themes.css` as the source of truth. Use ink on paper f
 - Set destinations in Anton Regular, uppercase with tight spacing and 1.04 line height. Use DM Sans for every explanation, measurement and control. Keep paragraphs at 16–21 px with 1.5 line height. Use tabular numbers in changing readouts.
 - Give each view one question, one main image and one next action. Use roughly 6% side margins. On phones, stack the title, map, controls and short explanation. Keep the controls within thumb reach. Check the layout at 320 px and 1440 px.
 - Use rules and whitespace between sections. Keep labels near the objects they describe. Avoid enclosing the globe or each fact in a separate panel.
-- Keep movement brief. Allow a single entrance and user-driven exploration. Respect reduced motion, provide visible keyboard focus and provide buttons for precision tasks.
+- Keep the tour smooth and continuous. Pause it during manual exploration and offer a visible play control. Respect reduced motion, provide visible keyboard focus and provide buttons for precision tasks.
 
 ## Evidence and voice
 
 - Start with what a visitor can see. Use everyday words and short sentences. Put instrument names, source files and caveats one level deeper.
 - Separate the art from the map. Rings and stars are decoration. Never place invented terrain, trajectory lines or instrument footprints on the data layer.
 - Keep scientific colors independent of the brand. State the source, units and meaning of false color. Label estimates, planning data and models. Preserve instrument credits and keep original files traceable.
-- Render on demand. Defer optional layers until requested. Maintain a usable fallback for browsers without WebGL.
+- Render only while the scene is visible. Stop the animation loop on pause and load the second map after the first. Maintain a usable fallback for browsers without WebGL.

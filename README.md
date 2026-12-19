@@ -4,7 +4,24 @@ Visualizations and analysis of public NASA data from deep space probes.
 
 [Explore Enceladus](https://icy-worlds.pages.dev/) · [Design guide](BRAND.md)
 
-Rotate the moon by dragging or with the arrow keys. Zoom with + and − and press Home to reset. Switch layers to compare surface features. The data library links to the underlying science, and the flyby chart compares the 23 numbered encounters.
+The homepage replays four separate flybys on a 64-second loop. A moving camera sweeps between hemispheres while the visible and infrared maps crossfade. The solid cobalt line shows the path traveled and the dashed section shows what comes next. The fine ellipses behind the globe are decorative.
+
+Pause the tour or drag its timeline to inspect a moment. Dragging the globe, using the arrow keys, choosing a layer or zooming pauses playback. Press Home to reset to the opening view. Choose **Inspect Cassini** to rotate and zoom the spacecraft separately. With reduced motion enabled the tour starts paused.
+
+## Reconstructed encounters
+
+| Pass | Closest approach (UTC) | Window | Replay speed |
+| --- | --- | --- | --- |
+| E21 | 2015-10-28 15:22:41 | ±48 s | 6× |
+| E12 | 2010-11-30 11:53:59 | ±64 s | 8× |
+| E17 | 2012-03-27 18:30:09 | ±48 s | 6× |
+| E5 | 2008-10-09 19:06:39 | ±24 s | 3× |
+
+[Flight samples](flights.json) come from [NASA/JPL NAIF reconstructed spacecraft kernels](https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/spk/). Each record identifies the kernel and time of minimum center distance. Positions are geometric kilometers relative to Enceladus in the rotating IAU_ENCELADUS frame. The renderer linearly interpolates two-second samples and projects them in the same camera frame as the 252 km sphere. The view moves for clarity. The order is chosen for a smooth camera loop and omits the intervening Saturn orbits.
+
+The [NASA VTAD model](https://science.nasa.gov/resource/cassini-3d-model/) is enlarged so the antenna and instruments are visible. The mesh uses simplified materials and an illustrative attitude. The flyby dates do not date individual pixels of the global maps.
+
+To reproduce the trajectory samples and packed mesh, install NumPy and SpiceyPy and run `python3 scripts/flight.py`. The script downloads the four SPKs, planetary constants, leap seconds and NASA glTF into a temporary cache. No SPICE package or remote data fetch is required at runtime. On browsers without WebGL the site uses a software sphere and a still render of the same model.
 
 ## Data and interpretation
 
