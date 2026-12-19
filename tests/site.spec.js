@@ -43,6 +43,8 @@ for(const [width,height] of [[1440,900],[1280,720],[1024,768],[768,1024],[390,84
     await expect(page.locator('output')).toContainText('169.0 km')
     await page.locator('.points button').last().click()
     await expect(page.locator('output')).toContainText('E22')
+    await page.locator('#chart-orbit').click()
+    await expect(page.locator('#encounter')).toHaveValue('E22')
     expect(errors).toEqual([])
   })
 }
@@ -83,70 +85,57 @@ test('Tour autoplays, blends layers, changes flyby and yields to manual input',a
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto('/')
   const globe=page.locator('#globe')
-  const scrub=page.locator('#scrub')
   const craft=page.locator('.spacecraft')
   await page.locator('#probe').evaluate(img=>img.decode())
-  await expect(page.getByLabel('Pause tour')).toBeVisible()
+  await expect(globe).toHaveAttribute('data-encounter','E21')
   const initial=await craft.evaluate(e=>e.style.transform)
   await expect.poll(()=>craft.evaluate(e=>e.style.transform)).not.toBe(initial)
-  await page.waitForFunction(()=>document.querySelector('#phase').textContent==='Closest approach',null,{timeout:12000})
   await expect(page.locator('#map-note')).toContainText('Blended',{timeout:18000})
   await expect(globe).toHaveAttribute('data-map','infrared',{timeout:10000})
-  await expect(page.locator('#pass')).toHaveText('Cassini · E12',{timeout:23000})
+  await expect(globe).toHaveAttribute('data-encounter','E22',{timeout:23000})
   await expect(globe).toHaveAttribute('data-map','visible',{timeout:12000})
   await page.locator('[data-layer=infrared]').click()
   await expect(globe).toHaveAttribute('data-map','infrared')
-  await expect(page.getByLabel('Play tour')).toBeVisible()
-  const paused=await scrub.inputValue()
+  const paused=await craft.evaluate(e=>e.style.transform)
   await page.waitForTimeout(300)
-  expect(await scrub.inputValue()).toBe(paused)
-  await page.getByLabel('Play tour').click()
-  await expect.poll(()=>scrub.inputValue()).not.toBe(paused)
-  await globe.press('ArrowUp')
-  await expect(page.getByLabel('Play tour')).toBeVisible()
+  expect(await craft.evaluate(e=>e.style.transform)).toBe(paused)
   expect(errors).toEqual([])
 })
 
-test('Reduced motion, navigation, scrubbing and inspection',async({page})=>{
+test('Clean opening, Saturn alignment and target-facing spacecraft',async({page})=>{
   await page.goto('/')
-  await expect(page.getByLabel('Play tour')).toBeVisible()
-  await page.locator('#probe').evaluate(img=>img.decode())
-  for (const id of ['E12','E17','E5','E21']) {
-    await page.getByLabel('Next encounter').click()
-    await expect(page.locator('#pass')).toHaveText('Cassini · '+id)
-    await page.locator('#scrub').evaluate(e=>{e.value=8000;e.dispatchEvent(new Event('input'))})
-    await expect(page.locator('#scrub')).toHaveAttribute('aria-valuetext','Closest approach')
-    await expect(page.locator('.spacecraft')).toHaveCSS('opacity','1')
-    await expect(page.locator('#phase')).toHaveText('Closest approach')
-    const pointing = await page.locator('.spacecraft').evaluate(craft=>{
-      const transform = new DOMMatrix(getComputedStyle(craft).transform)
-      const dx = craft.parentElement.clientWidth/2-transform.e
-      const dy = craft.parentElement.clientHeight/2-transform.f
-      // The dish faces up in the unrotated illustration.
-      return (-transform.c*dx-transform.d*dy)/Math.hypot(dx,dy)
-    })
-    expect(pointing).toBeCloseTo(1,4)
-  }
-  await page.getByText('Inspect Cassini').click()
-  const model=page.locator('#viewer canvas')
-  await expect(model).toHaveAttribute('data-ready','true')
-  const front=await model.screenshot()
-  await model.press('ArrowLeft')
-  await expect.poll(async()=>!(await model.screenshot()).equals(front)).toBe(true)
-  await page.getByLabel('Zoom in on Cassini').click()
-  await page.keyboard.press('Escape')
-  await expect(page.locator('#viewer')).not.toBeVisible()
-  await expect(page.getByLabel('Play tour')).toBeVisible()
+  await expect(page.locator('#inspect,.tour,.destination,#viewer')).toHaveCount(0)
+  const globe=page.locator('#globe')
+  await expect(globe).toHaveAttribute('data-map','visible')
+  const planet=page.locator('#sky-saturn')
+  const initial=await planet.getAttribute('transform')
+  await expect(planet).toHaveAttribute('opacity','1')
+  await expect(page.locator('.spacecraft')).toHaveCSS('opacity','1')
+  await globe.press('ArrowLeft')
+  await expect.poll(()=>planet.getAttribute('transform')).not.toBe(initial)
+  for(let i=0;i<5;i++) await globe.press('ArrowRight')
+  await expect(planet).toHaveAttribute('opacity','0')
+  await globe.press('Home')
+  await expect(planet).toHaveAttribute('transform',initial)
+  const pointing = await page.locator('.spacecraft').evaluate(craft=>{
+    const transform = new DOMMatrix(getComputedStyle(craft).transform)
+    const dx = craft.parentElement.clientWidth/2-transform.e
+    const dy = craft.parentElement.clientHeight/2-transform.f
+    // The dish faces up in the unrotated illustration.
+    return (-transform.c*dx-transform.d*dy)/Math.hypot(dx,dy)
+  })
+  expect(pointing).toBeCloseTo(1,4)
 })
 
 test('Each reconstructed pass stays outside the sphere and brackets closest approach',()=>{
   const passes=JSON.parse(readFileSync('flights.json','utf8'))
-  expect(passes.map(p=>p.id)).toEqual(['E21','E12','E17','E5'])
+  expect(passes.map(p=>p.id)).toEqual(Array.from({length:23},(_,i)=>'E'+i))
   for(const pass of passes) {
     const distance=pass.km.map(pt=>Math.hypot(...pt))
     const nearest=Math.min(...distance)
     expect(nearest).toBeGreaterThan(252)
-    expect(nearest).toBeLessThan(330)
+    expect(nearest).toBeLessThan(5300)
+    expect(Math.hypot(...pass.saturn)).toBeCloseTo(1,5)
     expect(distance.indexOf(nearest)).toBe((distance.length-1)/2)
   }
 })
@@ -167,6 +156,6 @@ test('Each flyby stays in one frame and moves forward along its projected path',
       expect(along).toBeGreaterThan(previous)
       previous=along
     }
-    expect(sample(start+17.5).turn).toBeCloseTo(.5)
+    expect(sample(start+18.5).turn).toBeCloseTo(.5)
   }
 })

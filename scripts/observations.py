@@ -7,13 +7,12 @@ import subprocess
 import numpy as np
 import spiceypy as spice
 
-from flight import source, naif, spk
+from flight import source, naif, spk, kernels
 
 spice.furnsh(str(source(naif + "generic_kernels/lsk/naif0012.tls")))
 flights = json.loads(Path("flights.json").read_text())
-for file in [f["kernel"] for f in flights] + [
-    "200128RU_SCPSE_10341_10360.bsp", "200128RU_SCPSE_12093_12112.bsp"
-]:
+spice.furnsh(str(source(naif + "generic_kernels/pck/pck00011.tpc")))
+for file in kernels:
     spice.furnsh(str(source(naif + spk + file)))
 
 
@@ -69,17 +68,27 @@ def magnetic():
     file = source("https://pds-ppi.igpp.ucla.edu/data/cassini-mag-cal/data-1sec-krtp/"
                   "2015/15294_15308_224_FGM_KRTP_1S.TAB")
     start = datetime.fromisoformat("2015-10-28T15:20:41.5")
-    values = []
+    values, positions, vectors = [], [], []
     with file.open() as rows:
         for row in rows:
             if not "2015-10-28T15:20:41.5" <= row[:21] <= "2015-10-28T15:24:41.5":
                 continue
-            utc, _, _, _, total, count = row.split()
+            utc, br, bt, bp, total, count = row.split()
             assert datetime.fromisoformat(utc) == start + timedelta(seconds=len(values))
             assert int(count) > 0 and 0 < float(total) < 1000
             values.append(float(total))
+            t = spice.str2et(utc)
+            positions.append(spice.spkpos("-82", t, "IAU_ENCELADUS", "NONE", "602")[0].round(2).tolist())
+            # PDS KRTP basis at Cassini, expressed in the moon's rotating frame.
+            transform = spice.pxform("J2000", "IAU_ENCELADUS", t)
+            r = unit(saturn(t))
+            north = spice.pxform("IAU_SATURN", "J2000", t)[:, 2]
+            phi = unit(np.cross(north, r))
+            theta = np.cross(phi, r)
+            field = float(br)*r + float(bt)*theta + float(bp)*phi
+            vectors.append((transform @ field).round(3).tolist())
     assert len(values) == 241
-    return dict(start=start.isoformat(timespec="milliseconds") + "Z", values=values)
+    return dict(start=start.isoformat(timespec="milliseconds") + "Z", values=values, positions=positions, vectors=vectors)
 
 
 def plume():

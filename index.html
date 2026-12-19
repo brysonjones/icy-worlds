@@ -32,28 +32,19 @@
         </header>
         <div class="poster-layout">
           <div class="intro">
-            <p class="destination">
-              <svg viewBox="0 0 88 12" aria-hidden="true">
-                <path stroke="var(--sea)" stroke-width="3" d="M24 2H88"/>
-                <path stroke="var(--highlight)" stroke-width="5" d="M4 6H88"/>
-                <path stroke="var(--accent)" stroke-width="2.5" d="M14 10H88"/>
-                <circle cx="4" cy="6" r="3" fill="var(--overlay)"/>
-              </svg>
-              Saturn’s ocean moon
-            </p>
             <h1 id="moon-name">Enceladus</h1>
           </div>
           <div class="scene" role="group" aria-label="Interactive 3D map of Enceladus">
             <div class="planet">
               <svg class="print" viewBox="0 0 800 800" fill="none" aria-hidden="true">
-                <g class="distant">
+                <g class="sky">
                   <!-- Registration stars and Saturn -->
                   <path fill="var(--sea)" d="M166 118q0 14 11 14-11 0-11 14 0-14-11-14 11 0 11-14Z"/>
                   <path fill="var(--accent)" d="M-14 245q0 9 8 9-8 0-8 9 0-9-8-9 8 0 8-9Z"/>
                   <path fill="var(--highlight)" d="M856 552q0 16 13 16-13 0-13 16 0-16-13-16 13 0 13-16Z"/>
                   <circle cx="197" cy="41" r="5" fill="var(--highlight)"/>
                   <circle cx="-42" cy="682" r="4" fill="var(--sea)"/>
-                  <g transform="translate(57 86) rotate(-28)">
+                  <g id="sky-saturn" opacity="0">
                     <ellipse rx="97" ry="14" stroke="var(--overlay)" stroke-width="6"/>
                     <circle r="48" fill="var(--highlight)"/>
                     <path d="M-44-19h88q2.8 6 3.8 15h-95.6q1-9 3.8-15Z" fill="var(--accent)" opacity=".55"/>
@@ -96,28 +87,11 @@
               </div>
             </div>
           </div>
-          <div class="tour" role="group" aria-label="Flyby replay">
-            <button id="play" type="button" aria-label="Pause tour">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path class="pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/>
-                <path class="start" d="M6 3 21 12 6 21z"/>
-              </svg>
-            </button>
-            <div class="timing">
-              <div class="flight-title"><strong id="pass">Cassini · E21</strong><span id="date"></span></div>
-              <input type="range" min="0" max="16000" step="100" aria-label="Flyby time" id="scrub">
-              <div class="flight-detail"><span id="phase"></span><span id="speed"></span></div>
-            </div>
-            <button type="button" id="skip" aria-label="Next encounter" title="Next encounter">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5 16 12 4 19zM17 5h3v14h-3z"/></svg>
-            </button>
-          </div>
           <div class="invitation">
-            <p>A salty ocean hides beneath the ice. NASA’s Cassini spacecraft flew through its spray.</p>
-            <a href="#orbit" class="explore">See full orbit
+            <p>On this icy moon of Saturn, NASA’s Cassini probe found plumes of water vapor, ice grains and organic compounds erupting from cracks near the south pole.</p>
+            <a href="#orbit" class="explore">Explore 23 flybys
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M4 12l8 8 8-8"/></svg>
             </a>
-            <button type="button" id="inspect" aria-haspopup="dialog">Inspect Cassini <span aria-hidden="true">↗</span></button>
           </div>
         </div>
       </section>
@@ -126,9 +100,8 @@
     <p class="kicker">01 &nbsp; / &nbsp; Flight path</p>
     <h2 id="orbit-title">Around<br> Saturn</h2>
     <p>Cassini orbited Saturn in a long oval. Enceladus traced the smaller loop. At the diamond, Cassini swept <strong id="altitude"></strong> above the ice.</p>
-    <div class="choices" role="group" aria-label="Choose a flyby orbit">
-      <button aria-pressed="true">E21</button><button aria-pressed="false">E12</button><button aria-pressed="false">E17</button><button aria-pressed="false">E5</button>
-    </div>
+    <label for="encounter">Choose a flyby</label>
+    <select id="encounter"></select>
     <p class="source"><a href="#overview" id="close-up">See this pass up close ↑</a></p>
   </div>
   <figure>
@@ -181,43 +154,32 @@
 <section id="magnetic" class="library replay" aria-labelledby="mag-title">
   <div class="story">
     <p class="kicker">02 &nbsp; / &nbsp; Oct 28, 2015 · E21</p>
-    <h2 id="mag-title">A magnetic spike</h2>
-    <p>Three seconds before Cassini came closest to Enceladus, the magnetic field reached its strongest point in this four-minute window.</p>
-    <p class="source">One reading per second in nanoteslas (nT). <a href="https://pds-ppi.igpp.ucla.edu/data/cassini-mag-cal/data-1sec-krtp/2015/15294_15308_224_FGM_KRTP_1S.xml">Cassini magnetometer ↗</a></p>
+    <h2 id="mag-title">A bend in the field</h2>
+    <p>As Cassini approached the south pole, Saturn’s magnetic field tilted nearly 5° away from the moon’s southward axis. Drag to see the flight path in 3D.</p>
+    <p class="source">Arrows show the field direction measured along the path. Color shows its strength in nanoteslas (nT).</p>
+    <a href="https://pds-ppi.igpp.ucla.edu/data/cassini-mag-cal/data-1sec-krtp/2015/15294_15308_224_FGM_KRTP_1S.xml">Cassini magnetometer ↗</a>
   </div>
   <figure>
-    <div class="reading"><b id="strength"></b><span id="field-time"></span></div>
-    <div class="trace">
-      <div class="gridlines" aria-hidden="true"><span>340</span><span>335</span><span>330</span><span>325</span><span>320</span></div>
-      <svg viewBox="0 0 960 360" preserveAspectRatio="none" role="img" aria-label="Magnetic field strength peaks at 337.41 nanoteslas about three seconds before the pass, then falls to 322.64 nanoteslas">
-        <defs>
-          <clipPath id="revealed"><rect height="360"/></clipPath>
-        </defs>
-        <path id="signal" fill="none" stroke="var(--sea)" opacity=".42"/>
-        <g clip-path="url(#revealed)">
-          <path id="area" fill="var(--highlight)" opacity=".42"/>
-          <path id="measured" stroke="var(--accent)" fill="none"/>
-        </g>
-      </svg>
-      <div class="cursor"></div>
-      <div class="ruler"><span>−2 min</span><button id="closest">Closest pass</button><span>+2 min</span></div>
-    </div>
+    <div class="reading"><b id="strength"></b><span class="field-stamp"><span id="field-time"></span><span id="tilt"></span></span></div>
+    <canvas id="field" class="model" tabindex="0" aria-label="Magnetic field vectors along the E21 flight path. Drag or use arrow keys to rotate. Home resets the view."></canvas>
+    <div class="field-key">323 nT <span></span>337 nT</div>
     <div class="transport">
       <button class="play">Play</button>
       <input type="range" aria-label="Magnetic field sample" min="0" max="240" value="0">
       <button id="peak">At peak</button>
     </div>
-    <figcaption>10× speed · <span id="utc"></span> · <a href="#orbit" id="to-e21">E21 orbit ↑</a></figcaption>
+    <figcaption>10× speed · <span id="utc"></span> · <button class="reset" id="field-reset">Reset view</button></figcaption>
   </figure>
 </section>
 <section id="plume" class="library replay night" aria-labelledby="plume-title">
-  <div class="story">
-    <p class="kicker">03 &nbsp; / &nbsp; May 10, 2015</p>
-    <h2 id="plume-title">Ice in the sunlight</h2>
-    <p>Watch the spray below the south pole brighten over 6½ hours. As the viewing angle changed, more sunlight scattered off the ice grains toward Cassini.</p>
-    <p class="source">The brighter plume alone tells us little about how much ice was escaping.</p>
+  <div class="plume-heading">
+    <div><p class="kicker">03 &nbsp; / &nbsp; South pole</p>
+      <h2 id="plume-title">Where the ice erupts</h2>
+    </div>
+    <p>Watch sunlight catch the ice grains in Cassini’s images. Then rotate the model to trace the jets back to four long cracks in the ice.</p>
   </div>
   <figure>
+    <h3>Cassini images <small>May 10, 2015</small></h3>
     <div class="film"><img src="/plume.webp" alt="Cassini’s camera sequence of a fan of ice grains extending below the moon’s dark edge" loading="lazy" width="3584" height="2688"></div>
     <div class="reading"><b id="frame-index"></b><span>6½ hours</span></div>
     <div class="transport">
@@ -225,7 +187,19 @@
       <input type="range" aria-label="Plume frame" min="1" max="49" value="1">
       <button id="compare">Last frame</button>
     </div>
-    <figcaption><a href="https://science.nasa.gov/photojournal/changing-view-of-the-enceladus-plume/">PIA17198 ↗</a> · NASA/JPL-Caltech/Space Science Institute</figcaption>
+    <figcaption>The plume brightens mainly because the viewing angle changes.<br><a href="https://science.nasa.gov/photojournal/changing-view-of-the-enceladus-plume/">PIA17198 ↗</a> · NASA/JPL-Caltech/Space Science Institute</figcaption>
+  </figure>
+  <figure>
+    <h3>Jet directions <small>3D model</small></h3>
+    <canvas class="model" id="jets" tabindex="0" aria-label="Jet source positions and directions near the south pole. Drag or use arrow keys to rotate. Home resets the view."></canvas>
+    <div class="reading"><b id="jet-count">98 jets</b><span>Drag to rotate</span></div>
+    <div class="jet-tools">
+      <select id="fracture" aria-label="Show jets by fracture">
+        <option value="">All fractures</option><option>Alexandria</option><option>Baghdad</option><option>Cairo</option><option>Damascus</option>
+      </select>
+      <button id="pole">Pole view</button>
+    </div>
+    <figcaption>The survey combines many dates. Rays show estimated directions, with illustrative lengths.<br><a href="https://doi.org/10.1088/0004-6256/148/3/45">Porco, DiNino &amp; Nimmo · Table 2 ↗</a></figcaption>
   </figure>
 </section>
 <section id="data" class="library">
@@ -272,7 +246,7 @@
     <summary>Magnetic field <small>MAG</small></summary>
     <div>
       <p>Cassini recorded the strength and direction of Saturn’s magnetic field as it flew past Enceladus.</p>
-      <p class="refs"><a href="#magnetic">Replay the readings ↑</a>
+      <p class="refs"><a href="#magnetic">Explore the 3D field ↑</a>
       <a href="https://pds-ppi.igpp.ucla.edu/data/cassini-mag-cal/">Calibrated measurements ↗</a></p>
     </div>
   </details>
@@ -287,7 +261,7 @@
     <summary>Flight paths <small>SPICE</small></summary>
     <div>
       <p>Cassini orbited Saturn and swept past Enceladus. The short trail on the globe shows the last few seconds of flight. The diamond marks the closest pass.</p>
-      <p>The four paths come from NASA tracking data. The illustrated probe faces Enceladus in the close-up and Saturn on the orbit map. Its actual pointing varied.</p>
+      <p>The 23 paths come from NASA tracking data. The illustrated probe faces Enceladus in the close-up and Saturn on the orbit map. Its actual pointing varied. Saturn’s distance is compressed in the globe view.</p>
       <p class="refs"><a href="#orbit">Saturn orbits ↑</a><a href="#flybys">Explore flybys ↓</a>
       <a href="https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/">Navigation files ↗</a></p>
     </div>
@@ -304,30 +278,18 @@
     <div class="graph"><div class="points" role="group" aria-label="Flybys in date order"></div></div>
     <p class="chart-caption">The scale shows distance above the surface in kilometers. Each step up the scale is 10× farther.</p>
   </div>
-  <p class="refs"><a href="https://pds-atmospheres.nmsu.edu/data_and_services/atmospheres_data/Cassini_PDS3/logs/Enceladus_EventsTable.htm">PDS reference trajectory ↗</a>
+  <p class="refs"><a href="#orbit" id="chart-orbit">See selected orbit ↑</a>
+    <a href="https://pds-atmospheres.nmsu.edu/data_and_services/atmospheres_data/Cassini_PDS3/logs/Enceladus_EventsTable.htm">PDS reference trajectory ↗</a>
     <a href="/flybys.csv" download>Download CSV ↓</a></p>
   <p class="note">Based on mission planning values. Reconstructed flight distances can differ.</p>
 </section>
 <footer class="library">
   <p>Independent project using public mission data. <a href="https://github.com/brysonjones/icy-worlds">GitHub ↗</a></p>
-  <p><a href="https://science.nasa.gov/resource/cassini-3d-model/">Cassini model · NASA / VTAD ↗</a> &nbsp; · &nbsp; <a href="https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/spk/">Flight paths · NASA / JPL NAIF ↗</a></p>
+  <p><a href="https://science.nasa.gov/resource/cassini-3d-model/">Spacecraft reference · NASA / VTAD ↗</a> &nbsp; · &nbsp; <a href="https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/spk/">Flight paths · NASA / JPL NAIF ↗</a></p>
   <p>Visible mosaic · NASA/JPL/Space Science Institute, with one Voyager frame.<br>
   Infrared composite · NASA/JPL-Caltech/University of Arizona/LPG/CNRS/University of Nantes/Space Science Institute.</p>
   <a href="#overview">Back to Enceladus ↑</a>
 </footer>
     </main>
-    <dialog id="viewer" aria-labelledby="probe-title">
-      <div class="viewer-head">
-        <h2 id="probe-title">Cassini</h2>
-        <button type="button" aria-label="Close model" autofocus>×</button>
-      </div>
-      <canvas tabindex="0" aria-label="Cassini model. Drag or use arrow keys to rotate."></canvas>
-      <div class="zoom-model">
-        <button type="button" aria-label="Zoom out on Cassini">−</button>
-        <p class="viewer-help">Drag or use arrow keys to rotate</p>
-        <button type="button" aria-label="Zoom in on Cassini">+</button>
-      </div><br>
-      <a href="https://science.nasa.gov/resource/cassini-3d-model/">Model adapted from NASA / VTAD ↗</a>
-    </dialog>
   </body>
 </html>

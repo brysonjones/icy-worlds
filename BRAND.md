@@ -26,7 +26,7 @@ Use the six variables in `themes.css` as the source of truth. Use ink on paper f
 - Set destinations in Anton Regular, uppercase with tight spacing and 1.04 line height. Use DM Sans for every explanation, measurement and control. Keep paragraphs at 16–21 px with 1.5 line height. Use tabular numbers in changing readouts.
 - Give each view one question, one main image and one next action. Use roughly 6% side margins. On phones, stack the title, map, controls and short explanation. Keep the controls within thumb reach. Check the layout at 320 px and 1440 px.
 - Use rules and whitespace between sections. Keep labels near the objects they describe. Avoid enclosing the globe or each fact in a separate panel.
-- Keep the globe at a fixed scale. Change the viewing angle between passes. Pause it during manual exploration and offer a visible play control. Respect reduced motion, provide visible keyboard focus and provide buttons for precision tasks.
+- Keep the globe at a fixed scale. Change the viewing angle between passes. Stop the opening animation during manual exploration. Keep replay controls in the dedicated data sections. Label camera images and inferred 3D geometry separately. Respect reduced motion, provide visible keyboard focus and provide buttons for precision tasks.
 
 ## Evidence and voice
 

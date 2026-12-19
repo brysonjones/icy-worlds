@@ -27,6 +27,9 @@ async function chart(){
     selected=(i+rows.length)%rows.length
     Array.from(points.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===selected)))
     const [id,iso,range,speed]=rows[selected]
+    const link=document.querySelector('#chart-orbit')
+    link.dataset.encounter=id
+    link.textContent='See '+id+' orbit ↑'
     const date=new Date(iso).toLocaleDateString('en-US',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'})
     output.innerHTML='<strong>'+id+' · '+range+' km</strong><span>'+date+' &nbsp; / &nbsp; '+speed+' km/s</span>'
   }

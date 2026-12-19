@@ -4,15 +4,27 @@ const clamp = x => Math.min(1, Math.max(0, x))
 export const smooth = x => clamp(x) ** 2 * (3 - 2 * clamp(x))
 const duration = 16
 export const midpoint = duration/2
-export const interval = duration + 3
+export const interval = duration + 5
 export const cycle = interval * flights.length
-export const start = 5
+export const start = 21*interval+5.8
 export const mix = (a, b, t) => a + (b - a) * t
 
 // Fixed views keep each reconstructed crossing legible. The map only turns
 // between encounters, when the track is hidden. Angles are east longitude
 // and latitude in radians, selected to show closest approach on the near side.
-const views = { E21:[-1.19,-.83], E12:[-1.36,.44], E17:[-2.25,-.92], E5:[-2.69,-.61] }
+// For distant passes, look nearly along the closest radius, with the velocity
+// across the screen. This keeps the whole moon at one scale for every flyby.
+function view({km,id}) {
+  if (id==='E21') return [2.13,-1.01]
+  const r = km[(km.length-1)/2]
+  const v = km.at(-1).map((x,i)=>x-km[0][i])
+  const axis = [r[1]*v[2]-r[2]*v[1],r[2]*v[0]-r[0]*v[2],r[0]*v[1]-r[1]*v[0]]
+  const d = Math.hypot(...r), n = Math.hypot(...axis)
+  const angle = Math.asin(203/d)
+  const [x,y,z] = r.map((a,i)=>a/d*Math.cos(angle)+axis[i]/n*Math.sin(angle))
+  return [Math.atan2(y,x),Math.asin(z)]
+}
+const views = Object.fromEntries(flights.map(f=>[f.id,view(f)]))
 export function sample(seconds) {
   const phase = seconds % cycle
   const index = Math.floor(phase / interval)
@@ -23,7 +35,8 @@ export function sample(seconds) {
   const turn = smooth((elapsed-duration)/(interval-duration))
   const [fromYaw,fromPitch] = views[flight.id]
   const [toYaw,toPitch] = views[next.id]
-  const yaw = mix(fromYaw,toYaw,turn)
+  const delta = toYaw-fromYaw
+  const yaw = fromYaw+Math.atan2(Math.sin(delta),Math.cos(delta))*turn
   const pitch = mix(fromPitch,toPitch,turn)
   const t = progress * (flight.km.length-1)
   const k = Math.min(flight.km.length-2,Math.floor(t))
@@ -51,12 +64,9 @@ export function flightOverlay() {
   const craft = document.querySelector('.spacecraft')
   const canvas = document.querySelector('.track')
   const ctx = canvas.getContext('2d')
-  const scrub = document.querySelector('#scrub')
-  const date = document.querySelector('#date')
-  const name = document.querySelector('#pass')
-  const speed = document.querySelector('#speed')
-  const phase = document.querySelector('#phase')
-  let previous, pixels
+  const saturn = document.querySelector('#sky-saturn')
+  const globe = document.querySelector('#globe')
+  let pixels
   const colors = getComputedStyle(document.documentElement)
   const accent = colors.getPropertyValue('--accent')
   const ink = colors.getPropertyValue('--ink')
@@ -65,24 +75,15 @@ export function flightOverlay() {
 
   return (pass,state,cssWidth) => {
     const {flight,progress,position,turn,next} = pass
-    if (previous !== flight) {
-      name.dataset.encounter=flight.id
-      name.textContent = 'Cassini · ' + flight.id
-      date.textContent = new Date(flight.closestUTC).toLocaleDateString('en-US',
-        {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
-      speed.textContent = (flight.km.length-1)*flight.stepSeconds/duration + '× replay'
-      previous=flight
-    }
-    const offset = Math.round((progress-.5)*(flight.km.length-1)*flight.stepSeconds)
-    const timing = turn ? 'Next flyby · '+next.id : offset ?
-      Math.abs(offset)+(offset<0?' s to closest pass':' s past closest pass') : 'Closest approach'
-    if (phase.textContent!==timing) {
-      phase.textContent=timing
-      scrub.setAttribute('aria-valuetext',timing)
-    }
-    scrub.value = Math.round(progress*duration*1000)
-    scrub.style.setProperty('--at', progress*100+'%')
-
+    if (globe.dataset.encounter!==flight.id) globe.dataset.encounter=flight.id
+    // Project Saturn's SPICE direction in the same basis as the moon. Compress
+    // distance for the poster and hide it when the camera faces away from it.
+    const direction = flight.saturn.map((v,i)=>mix(v,next.saturn[i],turn))
+    const [sx,sy,depth] = projection({...state,zoom:252/.455})(direction)
+    const dx=sx-.5, dy=sy-.5
+    const radius=545
+    saturn.setAttribute('transform','translate('+(400+dx*radius)+' '+(400+dy*radius)+') rotate(-24)')
+    saturn.setAttribute('opacity',smooth(-depth/.20)*smooth((.985-Math.abs(dy))/.19))
     const project = projection(state)
     const [x,y,z] = project(position)
     const hidden = ([a,b,c]) => c < 0 && Math.hypot(a-.5,b-.5)<.455*state.zoom

@@ -1,5 +1,4 @@
 import { cycle, interval, midpoint, start, sample, mix, smooth, flightOverlay } from './tour.js'
-import { inspector } from './probe.js'
 
 // Orthographic ray/sphere intersection. Both layers use the same surface coordinates.
 const fragment = `#version 300 es
@@ -20,6 +19,9 @@ void main(){
   vec2 dx=dFdx(uv), dy=dFdy(uv);
   dx.x-=round(dx.x);
   dy.x-=round(dy.x);
+  // Limit mip blur where the longitude gradient diverges near a pole.
+  dx.x=clamp(dx.x,-.00065,.00065);
+  dy.x=clamp(dy.x,-.00065,.00065);
   float light=dot(n,normalize(vec3(-.78,.54,.55)));
   float rim=pow(1.-n.z,3.);
   vec3 rgb=vec3(0.);
@@ -38,7 +40,7 @@ void main(){
   }
   color=vec4(rgb*alpha,alpha);
 }`
-function webgl(gl) {
+export function webgl(gl) {
   const program=gl.createProgram()
   function compile(type, source) {
     const shader=gl.createShader(type)
@@ -80,7 +82,7 @@ function webgl(gl) {
 }
 
 // Keep the map operable without WebGL, at reduced resolution.
-function software(canvas) {
+export function software(canvas) {
   const ctx=canvas.getContext('2d')
   const cache=new Map()
   function read(img) {
@@ -125,27 +127,18 @@ export function initGlobe(canvas) {
   let draw=gl ? webgl(gl) : software(canvas)
   const overlay=flightOverlay()
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
-  const play=document.querySelector('#play')
-  const scrub=document.querySelector('#scrub')
   const buttons=document.querySelectorAll('[data-layer]')
   const label=document.querySelector('#map-note')
   const state={blend:0,zoom:.9}
   let seconds=start, playing=!motion.matches, visible=true
-  let last=0, frame, drag, lost=false, rejoin, desired, failed, width=canvas.clientWidth
+  let last=0, frame, drag, lost=false, desired, failed, width=canvas.clientWidth
   const maps={}, loading={}
 
   // Move the camera between encounters and keep both layers registered.
   function follow(pass) {
     for(const key of ['yaw','pitch']) state[key]=pass[key]
-    const phase=(seconds-start+interval)%interval
+    const phase=(seconds-start+cycle)%interval
     state.blend=maps.infrared ? smooth((phase-5.5)/2.5)*(1-smooth((phase-14.5)/2.5)) : 0
-    if (rejoin) {
-      const weight=1-smooth(rejoin.age/1.4)
-      for (const key of ['yaw','pitch','blend']) {
-        state[key]+=rejoin[key]*weight
-      }
-      if (!weight) rejoin=null
-    }
   }
   follow(sample(seconds))
 
@@ -174,7 +167,6 @@ export function initGlobe(canvas) {
     if (playing) seconds=(seconds+delta)%cycle
     const pass=sample(seconds)
     if (playing) {
-      if (rejoin) rejoin.age+=delta
       follow(pass)
     }
     const size=Math.round(Math.min(gl?(playing?1050:1440):(playing?300:460), width*devicePixelRatio))
@@ -185,53 +177,24 @@ export function initGlobe(canvas) {
     overlay(pass,state,width)
     if (playing) update()
   }
-  function playback() {
+  function pause() {
+    playing=false
     last=0
-    play.toggleAttribute('data-paused',!playing)
-    const title=playing?'Pause tour':'Play tour'
-    play.setAttribute('aria-label',title)
-    play.title=title
     update()
   }
-  function pause() {
-    const wasPlaying=playing
-    playing=false
-    rejoin=null
-    playback()
-    return wasPlaying
-  }
-  function resume() {
-    desired=null
-    const manual={...state}
-    follow(sample(seconds))
-    rejoin={age:0}
-    for (const key of ['yaw','pitch','blend']) rejoin[key]=manual[key]-state[key]
-    rejoin.yaw=Math.atan2(Math.sin(rejoin.yaw),Math.cos(rejoin.yaw))
-    playing=true
-    playback()
-  }
-  playback()
-  inspector(document.querySelector('#viewer'),pause,resume)
-  play.onclick=()=>playing?pause():resume()
   motion.addEventListener('change',()=>{ if(motion.matches) pause() })
   function seek(time) {
     seconds=time%cycle
     desired=null
-    rejoin=null
+    playing=!motion.matches
     follow(sample(seconds))
     last=0
     update()
   }
   canvas.addEventListener('encounter',({detail})=>{
-    pause()
     state.zoom=.9
-    seek(detail*interval+midpoint)
+    seek(detail*interval+(motion.matches ? midpoint : 1))
   })
-  scrub.oninput=()=>{
-    pause()
-    seek(Math.floor(seconds/interval)*interval+Number(scrub.value)/1000)
-  }
-  document.querySelector('#skip').onclick=()=>seek((Math.floor(seconds/interval)+1)*interval+start)
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true})
   canvas.addEventListener('webglcontextrestored',()=>{draw=webgl(gl);lost=false;last=0;update()})
   new ResizeObserver(()=>{width=canvas.clientWidth;update()}).observe(canvas)

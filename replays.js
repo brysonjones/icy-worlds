@@ -1,3 +1,4 @@
+import { fieldModel, jetModel } from './models.js'
 import flights from './flights.json' with { type: 'json' }
 
 const $ = selector => document.querySelector(selector)
@@ -66,7 +67,11 @@ function player(selector, seconds, render, {preview, holdAt, auto = false} = {})
 }
 
 function orbitMap(orbits) {
-  const choices = [...document.querySelectorAll('#orbit .choices button')]
+  const dropdown = $('#encounter')
+  for (const flight of flights) {
+    const date = new Date(flight.closestUTC).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})
+    dropdown.add(new Option(flight.id+'  ·  '+date,flight.id))
+  }
   const date = $('#mission-date'), elapsed = $('#elapsed')
   const ship = $('#ship'), icon = $('#ship image'), moon = $('#little-moon'), track = $('#progress-track')
   const stamp = new Intl.DateTimeFormat('en-US', {
@@ -76,7 +81,7 @@ function orbitMap(orbits) {
   function prepare(index) {
     current = index
     const orbit = orbits[index]
-    choices.forEach((b,i) => b.setAttribute('aria-pressed', i===index))
+    dropdown.value = orbit.id
     const flight = flights.find(f=>f.id===orbit.id)
     const altitude = Math.hypot(...flight.km[(flight.km.length-1)/2])-252
     setText($('#altitude'),'about '+Math.round(altitude)+' km')
@@ -133,30 +138,27 @@ function orbitMap(orbits) {
     setText(elapsed,label)
     return day+' · '+label
   }
-  prepare(0)
+  prepare(21)
   const stop = player('#orbit',32,render,{auto:true,holdAt:()=>crossing/duration*10000})
-  const select = index => { prepare(index); stop(0) }
-  choices.forEach((b,i) => b.onclick = () => select(i))
-  $('.explore').onclick = () => {
-    select(Math.max(0,orbits.findIndex(o=>o.id===$('#pass').dataset.encounter)))
+  const select = id => {
+    prepare(orbits.findIndex(o=>o.id===id))
+    stop(0)
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('#orbit .play').click()
   }
+  dropdown.onchange = () => select(dropdown.value)
+  $('#chart-orbit').onclick = event => select(event.currentTarget.dataset.encounter || 'E21')
+  $('.explore').onclick = () => select($('#globe').dataset.encounter || 'E21')
   $('#jump').onclick = () => stop(crossing/duration*10000)
-  $('#to-e21').onclick = () => { select(0); $('#jump').click() }
   $('#close-up').onclick = () => {
     stop(crossing/duration*10000)
     $('#globe').dispatchEvent(new CustomEvent('encounter',{detail:current}))
   }
 }
 
-function magnetometer({start,values}) {
+function magnetometer(data) {
+  const {start,values} = data
   const peak = values.indexOf(Math.max(...values))
-  const y = v => (340-v)*18
-  const path = 'M'+values.map((v,i)=>[4*i,y(v)]).join('L')
-  $('#signal').setAttribute('d',path)
-  $('#measured').setAttribute('d',path)
-  $('#area').setAttribute('d',path+'V360H0Z')
-  const clip = $('#revealed rect'), cursor = $('.cursor')
+  const show = fieldModel(data)
   let prior
   function render(v) {
     const i = Math.round(v)
@@ -164,9 +166,10 @@ function magnetometer({start,values}) {
     const reading = values[i].toFixed(2)+' nT'
     if (prior!==i) {
       prior = i
-      clip.setAttribute('width',i*4)
-      cursor.style.left = (i/240*100)+'%'
-      cursor.style.setProperty('--dot',y(values[i])/3.6+'%')
+      show(i)
+      const [x,y,z]=data.vectors[i]
+      const tilt=Math.atan2(Math.hypot(x,y),-z)*180/Math.PI
+      setText($('#tilt'),tilt.toFixed(1)+'° tilt')
       setText($('#strength'),reading)
       setText($('#field-time'),label)
       setText($('#utc'),new Date(Date.parse(start)+i*1000).toISOString().slice(11,21)+' UTC')
@@ -175,18 +178,6 @@ function magnetometer({start,values}) {
   }
   const stop = player('#magnetic',24,render,{preview:peak})
   $('#peak').onclick = () => stop(peak)
-  $('#closest').onclick = () => stop(120)
-  const trace = $('.trace')
-  function seek(e) {
-    const box = trace.getBoundingClientRect()
-    stop(Math.round(Math.min(1, Math.max(0,(e.clientX-box.left)/box.width))*240))
-  }
-  trace.onpointerdown = e=>{
-    if (e.target.closest('.ruler')) return
-    trace.setPointerCapture(e.pointerId)
-    seek(e)
-  }
-  trace.onpointermove = e=>{ if(trace.hasPointerCapture(e.pointerId)) seek(e) }
 }
 
 function plume() {
@@ -208,6 +199,7 @@ function plume() {
 
 export async function initReplays() {
   plume()
+  jetModel()
   try {
     const {orbits,magnetic} = await (await fetch('/observations.json')).json()
     orbitMap(orbits)

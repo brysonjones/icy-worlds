@@ -3,6 +3,7 @@
 Run with python3 scripts/flight.py [cache-directory] from the repository root.
 Requires numpy and spiceypy. Cached source files stay outside the repository.
 """
+import csv
 import json
 from pathlib import Path
 import struct
@@ -17,13 +18,7 @@ cache = Path(sys.argv[1] if len(sys.argv) > 1 else mkdtemp())
 cache.mkdir(parents=True, exist_ok=True)
 naif = "https://naif.jpl.nasa.gov/pub/naif/"
 spk = "pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/spk/"
-encounters = [
-    # Number, file coverage, approximate UTC, seconds either side of closest approach.
-    ("E21", "15279_15310", "2015-10-28T15:23", 48),
-    ("E12", "10302_10341", "2010-11-30T11:54", 64),
-    ("E17", "12077_12093", "2012-03-27T18:30", 48),
-    ("E5", "08272_08300", "2008-10-09T19:07", 24),
-]
+kernels = Path("scripts/kernels.txt").read_text().splitlines()
 
 
 def source(url):
@@ -42,17 +37,22 @@ def tracks():
     for kernel in ("lsk/naif0012.tls", "pck/pck00011.tpc"):
         spice.furnsh(str(source(naif + "generic_kernels/" + kernel)))
     flights = []
-    for name, dates, approx, span in encounters:
-        filename = f"200128RU_SCPSE_{dates}.bsp"
-        spice.furnsh(str(source(naif + spk + filename)))
-        # Bracket each pass locally, then refine the minimum center distance.
-        t = spice.str2et(approx)
-        for step in (1, .01, .0001):
-            t = min(t + step * np.arange(-110, 111), key=lambda x: np.linalg.norm(position(x)))
-        assert np.linalg.norm(position(t)) < 330
+    for kernel in kernels:
+        spice.furnsh(str(source(naif + spk + kernel)))
+    with open("public/flybys.csv") as file:
+        encounters = list(csv.DictReader(file))
+    for row in encounters:
+        t = spice.str2et(row["date_utc"]+"T12:00:00")
+        for step in (600, 10, 1, .01, .0001):
+            t = min(t + step * np.arange(-75, 76), key=lambda x: np.linalg.norm(position(x)))
+        assert abs(np.linalg.norm(position(t)) - 252 - float(row["range_km"])) < 40, row
+        kernel = next(k for k in kernels if spice.wnelmd(t, spice.spkcov(str(cache/k), -82)))
+        span = round(400 / float(row["speed_km_s"]) / 2)*2
         xyz = [position(t + dt).round(4).tolist() for dt in range(-span, span + 1, 2)]
-        flights.append(dict(id=name, closestUTC=spice.et2utc(t, "ISOC", 3) + "Z",
-                            kernel=filename, stepSeconds=2, km=xyz))
+        direction = spice.spkpos("699", t, "IAU_ENCELADUS", "NONE", "602")[0]
+        flights.append(dict(id=row["id"], closestUTC=spice.et2utc(t, "ISOC", 3) + "Z",
+                            kernel=kernel, stepSeconds=2, km=xyz,
+                            saturn=(direction/np.linalg.norm(direction)).round(7).tolist()))
     Path("flights.json").write_text(json.dumps(flights, separators=(",", ":")) + "\n")
 
 
