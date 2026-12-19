@@ -15,6 +15,9 @@ for(const [width,height] of [[1440,900],[1280,720],[1024,768],[768,1024],[390,84
     const halo=await page.locator('.halo').boundingBox()
     const note=await page.locator('#map-note').boundingBox()
     expect(note.y - halo.y - halo.height).toBeGreaterThanOrEqual(5)
+    // The probe's boom can reach the center of the globe on smaller screens.
+    // Compare complete frames even if the mesh arrives later than the map.
+    await expect(page.locator('#probe')).toHaveAttribute('data-ready','true',{timeout:15000})
     const box=await globe.boundingBox()
     const cx=box.x+box.width/2,cy=box.y+box.height/2
     // Compare the mapped surface, excluding the separate SVG print behind the globe.
