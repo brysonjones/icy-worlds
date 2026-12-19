@@ -12,6 +12,9 @@ for(const [width,height] of [[1440,900],[1280,720],[1024,768],[768,1024],[390,84
     await expect(globe).toHaveAttribute('data-map','visible')
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width)
     expect(await page.locator('.explore').evaluate(e=>e.getBoundingClientRect().bottom)).toBeLessThanOrEqual(height+1)
+    const halo=await page.locator('.halo').boundingBox()
+    const note=await page.locator('#map-note').boundingBox()
+    expect(note.y - halo.y - halo.height).toBeGreaterThanOrEqual(5)
     const box=await globe.boundingBox()
     const cx=box.x+box.width/2,cy=box.y+box.height/2
     // Compare the mapped surface, excluding the separate SVG print behind the globe.
@@ -45,16 +48,17 @@ for(const [width,height] of [[1440,900],[1280,720],[1024,768],[768,1024],[390,84
     expect(errors).toEqual([])
   })
 }
-test('Four interactive brand previews',async({page})=>{
-  for(const [i,theme] of ['transit','eclipse','glacier','equinox'].entries()){
-    await page.setViewportSize({width:i%2?390:1440,height:900})
-    await page.goto('/directions.html')
-    await expect(page.locator('.option')).toHaveCount(4)
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
-    await page.locator('.option').nth(i).click()
-    await expect(page.locator('html')).toHaveAttribute('data-theme',theme)
-    await expect(page.locator('#globe')).toHaveAttribute('data-map','visible')
+test('Eclipse artwork and Glacier colors are consistent on old preview links', async ({page}) => {
+  for (const url of ['/', '/?theme=eclipse', '/?theme=glacier']) {
+    await page.goto(url)
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(222, 242, 239)')
+    await expect(page.locator('.explore')).toHaveCSS('background-color', 'rgb(25, 73, 174)')
+    await expect(page.locator('.orbit ellipse')).toHaveCount(2)
+    await expect(page.locator('.halo circle')).toHaveCount(8)
+    await expect(page.locator('.stars circle')).toHaveCount(46)
   }
+  await page.locator('.mast-nav a[href="#flybys"]').click()
+  await expect(page.locator('#flybys h2')).toBeInViewport()
 })
 test('No WebGL fallback',async({page})=>{
   await page.addInitScript(()=>{

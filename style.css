@@ -5,7 +5,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 
 .poster {
   --gutter: clamp(24px, 5.6vw, 180px);
-  --map-size: min(45vw, max(440px, 67svh));
+  --map-size: min(45vw, max(420px, 65svh));
   min-height: 100svh;
   padding: 0 var(--gutter);
   overflow: clip;
@@ -40,7 +40,6 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
   font-weight: 730;
 }
 .mast-nav a:hover { color: var(--accent); }
-.mast-nav svg { width: 2.1em; }
 .poster-layout {
   display: grid;
   grid-template-columns: 1fr 51%;
@@ -105,10 +104,15 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
   justify-items: center;
   gap: clamp(14px, 2svh, 38px);
 }
-.planet { width: var(--map-size); position: relative; aspect-ratio: 1; }
+/* The outer ring extends 26 units past the 800-unit SVG viewBox. */
+.planet {
+  width: var(--map-size);
+  aspect-ratio: 1;
+  position: relative;
+  margin-bottom: calc(var(--map-size) * 26 / 800);
+}
 .print { width: 100%; overflow: visible; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .trails { opacity: .92; }
-[data-theme="transit"] .trails, [data-theme="glacier"] .trails { mix-blend-mode: multiply; }
 #globe {
   width: 100%;
   height: 100%;
@@ -152,7 +156,6 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
   .mast-logo { font-size: 21px; }
   .mast-nav { gap: 4vw; }
   .mast-nav a { font-size: 13px; gap: .4em; }
-  .mast-nav svg { width: 1.8em; }
   .long-link { display: none; }
   .poster-layout { display: flex; flex-direction: column; justify-content: space-evenly; gap: clamp(14px, 2.3svh, 30px); padding: 3svh 0; }
   .intro, .invitation { align-self: center; text-align: center; }

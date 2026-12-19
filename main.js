@@ -2,8 +2,6 @@ import './themes.css'
 import './library.css'
 import { initGlobe } from './globe.js'
 
-const theme=new URLSearchParams(location.search).get('theme')
-document.documentElement.dataset.theme=['eclipse','glacier','equinox'].includes(theme) ? theme : 'transit'
 initGlobe(document.getElementById('globe'))
 
 async function chart(){

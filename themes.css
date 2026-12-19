@@ -3,36 +3,10 @@
 :root {
   --display: 'Anton', Impact, sans-serif;
   --body: 'DM Sans Variable', Arial, sans-serif;
-}
-:root, [data-theme="transit"] {
-  --paper: #f6ead3;
-  --ink: #201824;
-  --accent: #b52c27;
-  --sea: #047970;
-  --gold: #f2aa35;
-  --berry: #762451;
-}
-[data-theme="eclipse"] {
-  --paper: #101932;
-  --ink: #fff2d7;
-  --accent: #ff9264;
-  --sea: #67d9dc;
-  --gold: #fcc959;
-  --berry: #a28cd9;
-}
-[data-theme="glacier"] {
   --paper: #def2ef;
   --ink: #082f49;
   --accent: #1949ae;
   --sea: #006f73;
-  --gold: #78d6be;
-  --berry: #6773cf;
-}
-[data-theme="equinox"] {
-  --paper: #3d1632;
-  --ink: #ffe8c2;
-  --accent: #ffb33f;
-  --sea: #ff8781;
-  --gold: #ffd477;
-  --berry: #bd86c8;
+  --highlight: #78d6be;
+  --overlay: #6773cf;
 }

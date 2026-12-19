@@ -2,7 +2,7 @@
 
 Visualizations and analysis of public NASA data from deep space probes.
 
-[Explore Enceladus](https://icy-worlds.pages.dev/) · [Compare brand directions](https://icy-worlds.pages.dev/directions) · [Design guide](BRAND.md)
+[Explore Enceladus](https://icy-worlds.pages.dev/) · [Design guide](BRAND.md)
 
 Rotate the moon by dragging or with the arrow keys. Zoom with + and − and press Home to reset. Switch layers to compare surface features. The data library links to the underlying science, and the flyby chart compares the 23 numbered encounters.
 

@@ -1,17 +1,23 @@
 # Icy Worlds design guide
 
-This guide applies to every new page, chart and interaction. [Compare the four directions](https://icy-worlds.pages.dev/directions). Transit is the provisional preview while the owner chooses a palette.
+Use the **Eclipse composition (02)** with the **Glacier palette (03)** on every page, chart and interaction.
 
 ## Visual language
 
 Use the 1960s transparency overlays, strong lettering and simple silhouettes of [The Grand Tour by Invisible Creature for NASA/JPL-Caltech](https://www.jpl.nasa.gov/galleries/visions-of-the-future/#grid-127451-1) as the starting point. Draw original artwork. The Icy Worlds mark combines an icy ridge, a circular world and an orbit. Keep the proportions in `public/mark.svg`. Give the mark at least a quarter of its height in clear space.
 
-| Direction | Paper | Ink | Action | Secondary | Highlight | Overlay | Graphic motif |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 01 Transit | #F6EAD3 | #201824 | #B52C27 | #047970 | #F2AA35 | #762451 | Broad overlapping tracks, dot terminals |
-| 02 Eclipse | #101932 | #FFF2D7 | #FF9264 | #67D9DC | #FCC959 | #A28CD9 | Thin orbits, negative space, ice rim |
-| 03 Glacier | #DEF2EF | #082F49 | #1949AE | #006F73 | #78D6BE | #6773CF | Angular ridges, fine horizontal rules |
-| 04 Equinox | #3D1632 | #FFE8C2 | #FFB33F | #FF8781 | #FFD477 | #BD86C8 | Layered arcs, stepped bands of warm color |
+Frame each world with two fine orbital lines, a fading halo of concentric circles and sparse stars. Leave open space around the title. Keep the orbit behind the globe so the surface stays legible.
+
+## Glacier palette
+
+| Role | Variable | Color |
+| --- | --- | --- |
+| Ice background | `--paper` | #DEF2EF |
+| Navy text and outlines | `--ink` | #082F49 |
+| Cobalt actions and selections | `--accent` | #1949AE |
+| Teal orbits and chart marks | `--sea` | #006F73 |
+| Mint highlights | `--highlight` | #78D6BE |
+| Periwinkle overlays | `--overlay` | #6773CF |
 
 Use the six variables in `themes.css` as the source of truth. Use ink on paper for text and paper on action for the primary button. Reserve highlight and overlay for illustration. Check normal text at 4.5:1 or better. Never use hue alone to communicate a selection.
 
