@@ -6,7 +6,7 @@ Visualizations and analysis of public NASA data from deep space probes.
 
 The homepage replays four separate flybys on a 76-second loop. Each pass lasts 16 seconds at a fixed viewpoint, followed by a three-second turn to the next encounter. Only the visitor controls zoom. The visible and infrared maps crossfade at the same scale.
 
-The arrow shows the direction of flight. The solid cobalt line shows the path traveled and the dashed section shows what comes next. A mint diamond marks the instant of minimum distance from the center of Enceladus. The countdown gives mission seconds relative to that moment.
+A short wake shows the last few seconds of flight. **See full orbit** follows the selected encounter out to Saturn. A mint diamond marks the instant of minimum distance from the center of Enceladus. The countdown gives mission seconds relative to that moment.
 
 Pause the tour or drag its timeline to inspect a moment. Dragging the globe, using the arrow keys, choosing a layer or zooming pauses playback. Press Home to reset to the opening view. Choose **Inspect Cassini** to rotate and zoom the spacecraft separately. With reduced motion enabled the tour starts paused.
 
@@ -19,11 +19,19 @@ Pause the tour or drag its timeline to inspect a moment. Dragging the globe, usi
 | E17 | 2012-03-27 18:30:09 | ±48 s | 6× |
 | E5 | 2008-10-09 19:06:39 | ±24 s | 3× |
 
-[Flight samples](flights.json) come from [NASA/JPL NAIF reconstructed spacecraft kernels](https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/spk/). Each record identifies the kernel and time of minimum center distance. Positions are geometric kilometers relative to Enceladus in the rotating IAU_ENCELADUS frame. The renderer linearly interpolates two-second samples and projects them in the same camera frame as the 252 km sphere. The replay omits the intervening Saturn orbits.
+[Flight samples](flights.json) come from [NASA/JPL NAIF reconstructed spacecraft kernels](https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/spk/). Each record identifies the kernel and time of minimum center distance. Positions are geometric kilometers relative to Enceladus in the rotating IAU_ENCELADUS frame. The renderer linearly interpolates two-second samples and projects them in the same camera frame as the 252 km sphere. The close-up omits the intervening Saturn orbits.
 
 The enlarged [Cassini illustration](public/cassini.svg) faces the projected center of the moon to make the target clear. Its pointing is illustrative. The separate 3D viewer renders the [NASA VTAD model](https://science.nasa.gov/resource/cassini-3d-model/) in the same flat palette. The flyby dates do not date individual pixels of the global maps.
 
 To reproduce the trajectory samples and packed mesh, install NumPy and SpiceyPy and run `python3 scripts/flight.py`. The script downloads the four SPKs, planetary constants, leap seconds and NASA glTF into a temporary cache. No SPICE package or remote data fetch is required at runtime. On browsers without WebGL the site uses a software sphere and the vector illustration.
+
+## Three time scales
+
+- [Around Saturn](https://icy-worlds.pages.dev/#orbit) shows one Saturn revolution per encounter, from one maximum distance to the next. Both tracks use geometric Saturn-centered positions projected onto Cassini’s orbital plane at closest approach. The moon’s line traces approximately one revolution near the encounter. The moving markers interpolate positions from the same clock. Symbols are enlarged and the probe faces Saturn in this view. The 32-second replay holds for 2.4 seconds at the encounter. Altitudes subtract a mean radius of 252 km, so local topography is excluded.
+- [Magnetic field](https://icy-worlds.pages.dev/#magnetic) shows the calibrated one-second BTOTAL averages from [Cassini MAG, revolution 224](https://pds-ppi.igpp.ucla.edu/data/cassini-mag-cal/data-1sec-krtp/2015/15294_15308_224_FGM_KRTP_1S.xml). The window contains 241 consecutive samples centered on the bin nearest E21. The maximum was 337.410 nT at 15:22:38.5 UTC, 3.096 seconds before closest approach. Timing alone cannot establish a cause.
+- [Ice in the sunlight](https://icy-worlds.pages.dev/#plume) shows 49 ordered frames sampled from the [NASA/JPL-Caltech/Space Science Institute PIA17198 movie](https://science.nasa.gov/photojournal/changing-view-of-the-enceladus-plume/). This separate observation spans 6½ hours on May 10, 2015. The center crop preserves the full image height. Playback uses frame order without assigning acquisition times. Changing illumination accounts for most of the apparent brightening. These compressed images are for viewing only.
+
+Run `python3 scripts/observations.py /tmp/icy-cache` after generating the flyby samples. This requires NumPy, SpiceyPy and FFmpeg with WebP support. The script downloads mission files into the specified cache, then writes [the time series](public/observations.json) and [the frame sheet](public/plume.webp). Each trajectory row holds elapsed seconds, Cassini x and y, then Enceladus x and y in projected kilometers. The source kernels and full instrument archive stay outside the site.
 
 ## Data and interpretation
 

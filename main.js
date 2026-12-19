@@ -1,8 +1,11 @@
+import { initReplays } from './replays.js'
 import './themes.css'
 import './library.css'
+import './replays.css'
 import { initGlobe } from './globe.js'
 
 initGlobe(document.getElementById('globe'))
+initReplays()
 
 async function chart(){
   const csv=await (await fetch('/flybys.csv')).text()

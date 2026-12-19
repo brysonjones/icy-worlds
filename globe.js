@@ -1,4 +1,4 @@
-import { cycle, interval, start, sample, mix, smooth, flightOverlay } from './tour.js'
+import { cycle, interval, midpoint, start, sample, mix, smooth, flightOverlay } from './tour.js'
 import { inspector } from './probe.js'
 
 // Orthographic ray/sphere intersection. Both layers use the same surface coordinates.
@@ -222,6 +222,11 @@ export function initGlobe(canvas) {
     last=0
     update()
   }
+  canvas.addEventListener('encounter',({detail})=>{
+    pause()
+    state.zoom=.9
+    seek(detail*interval+midpoint)
+  })
   scrub.oninput=()=>{
     pause()
     seek(Math.floor(seconds/interval)*interval+Number(scrub.value)/1000)

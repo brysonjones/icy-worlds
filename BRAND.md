@@ -19,7 +19,7 @@ Frame each world with sparse stars. Leave open space around the title. Reserve l
 | Mint highlights | `--highlight` | #78D6BE |
 | Periwinkle overlays | `--overlay` | #6773CF |
 
-Use the six variables in `themes.css` as the source of truth. Use ink on paper for text and paper on action for the primary button. Use highlight for the closest approach diamond and illustrations. Check normal text at 4.5:1 or better. Never use hue alone to communicate a selection.
+Use the six variables in `themes.css` as the source of truth. Use ink on paper for text and paper on action for the primary button. Use highlight for the closest approach diamond on paper and illustrations. In dark sections, use paper text and a paper diamond on ink with mint controls. Check normal text at 4.5:1 or better. Never use hue alone to communicate a selection.
 
 ## Composition and type
 
@@ -31,6 +31,6 @@ Use the six variables in `themes.css` as the source of truth. Use ink on paper f
 ## Evidence and voice
 
 - Start with what a visitor can see. Use everyday words and short sentences. Put instrument names, source files and caveats one level deeper.
-- Separate the art from the map. The travel arrow follows the path. The illustrated probe faces its target. Never place invented terrain, trajectory lines or instrument footprints on the data layer.
+- Separate the art from the map. The close-up uses a short wake and a target-facing probe. The orbit view uses a thicker line for elapsed flight and an enlarged marker that faces Saturn. Never place invented terrain, trajectory lines or instrument footprints on the data layer.
 - Keep scientific colors independent of the brand. State the source, units and meaning of false color. Label estimates, planning data and models. Preserve instrument credits and keep original files traceable.
 - Render only while the scene is visible. Stop the animation loop on pause and load the second map after the first. Maintain a usable fallback for browsers without WebGL.

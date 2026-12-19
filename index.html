@@ -114,16 +114,123 @@
           </div>
           <div class="invitation">
             <p>A salty ocean hides beneath the ice. NASA’s Cassini spacecraft flew through its spray.</p>
-            <a href="#data" class="explore">Explore the data
+            <a href="#orbit" class="explore">See full orbit
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M4 12l8 8 8-8"/></svg>
             </a>
             <button type="button" id="inspect" aria-haspopup="dialog">Inspect Cassini <span aria-hidden="true">↗</span></button>
           </div>
         </div>
       </section>
+<section id="orbit" class="library replay night" aria-labelledby="orbit-title">
+  <div class="story">
+    <p class="kicker">01 &nbsp; / &nbsp; Flight path</p>
+    <h2 id="orbit-title">Around<br> Saturn</h2>
+    <p>Cassini orbited Saturn in a long oval. Enceladus traced the smaller loop. At the diamond, Cassini swept <strong id="altitude"></strong> above the ice.</p>
+    <div class="choices" role="group" aria-label="Choose a flyby orbit">
+      <button aria-pressed="true">E21</button><button aria-pressed="false">E12</button><button aria-pressed="false">E17</button><button aria-pressed="false">E5</button>
+    </div>
+    <p class="source"><a href="#overview" id="close-up">See this pass up close ↑</a></p>
+  </div>
+  <figure>
+    <div class="legend"><span>Cassini</span><span>Enceladus</span><span>Flyby</span></div>
+    <svg class="system" viewBox="0 0 800 460" role="img" aria-label="Cassini’s long orbit and Enceladus’s smaller orbit around Saturn, seen from above Cassini’s orbital plane">
+      <defs>
+        <path id="spark" d="M0-14Q1 0 10 0Q1 0 0 14Q-1 0-10 0Q-1 0 0-14"/>
+        <clipPath id="disk"><circle r="31"/></clipPath>
+      </defs>
+      <g fill="var(--highlight)">
+        <use href="#spark" x="105" y="52"/><use href="#spark" x="696" y="387"/>
+        <circle cx="40" cy="343" r="3"/><circle cx="244" cy="361" r="3"/><circle cx="351" cy="85" r="2"/>
+        <circle cx="740" cy="155" r="3"/><circle cx="542" cy="321" r="2"/><circle cx="451" cy="237" r="3"/>
+      </g>
+      <path id="lunar-track" fill="none" stroke="var(--overlay)" stroke-width="3"/>
+      <path id="full-track" fill="none" stroke="var(--highlight)" stroke-width="3"/>
+      <path id="progress-track" fill="none" stroke="var(--highlight)" stroke-width="7"/>
+      <g id="saturn" transform="translate(132 250)">
+        <g transform="rotate(-21)">
+          <ellipse rx="56" ry="12" fill="none" stroke="var(--overlay)" stroke-width="6"/>
+          <circle r="31" fill="var(--highlight)"/>
+          <g clip-path="url(#disk)">
+            <path fill="var(--paper)" d="M-36-27Q0-15 36-27V-16Q0-6-36-16Z"/>
+            <path fill="var(--sea)" d="M-36 4Q0 14 36 4V21Q0 34-36 21Z"/>
+            <circle cx="34" cy="17" r="39" fill="var(--accent)" opacity=".4"/>
+          </g>
+          <path d="M-56 0a56 12 0 0 0 112 0" stroke="var(--paper)" stroke-width="6" fill="none"/>
+        </g>
+      </g>
+      <path id="meeting" d="M0-13 13 0 0 13-13 0Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
+      <g id="little-moon">
+        <circle r="12" fill="var(--overlay)" stroke="var(--paper)" stroke-width="3"/>
+        <path fill="var(--paper)" d="M-6-10A12 12 0 0 0 5 11Q-5 4-6-10"/>
+      </g>
+      <g id="ship">
+        <path class="encounter-ring" d="M0-46 46 0 0 46-46 0Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
+        <circle r="30" fill="var(--highlight)" stroke="var(--ink)" stroke-width="3"/>
+        <image href="/cassini.svg" width="56" height="56" x="-28" y="-28"/>
+      </g>
+    </svg>
+    <div class="reading"><b id="mission-date"></b><span id="elapsed"></span></div>
+    <div class="transport">
+      <button class="play">Play</button>
+      <input type="range" aria-label="Time in Saturn orbit" min="0" max="10000" value="0">
+      <button id="jump">At flyby</button>
+    </div>
+    <figcaption>Projected paths · Symbols enlarged · Altitude uses a spherical moon<br> <a href="https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/spk/">JPL navigation data ↗</a></figcaption>
+  </figure>
+</section>
+<section id="magnetic" class="library replay" aria-labelledby="mag-title">
+  <div class="story">
+    <p class="kicker">02 &nbsp; / &nbsp; Oct 28, 2015 · E21</p>
+    <h2 id="mag-title">A magnetic spike</h2>
+    <p>Three seconds before Cassini came closest to Enceladus, the magnetic field reached its strongest point in this four-minute window.</p>
+    <p class="source">One reading per second in nanoteslas (nT). <a href="https://pds-ppi.igpp.ucla.edu/data/cassini-mag-cal/data-1sec-krtp/2015/15294_15308_224_FGM_KRTP_1S.xml">Cassini magnetometer ↗</a></p>
+  </div>
+  <figure>
+    <div class="reading"><b id="strength"></b><span id="field-time"></span></div>
+    <div class="trace">
+      <div class="gridlines" aria-hidden="true"><span>340</span><span>335</span><span>330</span><span>325</span><span>320</span></div>
+      <svg viewBox="0 0 960 360" preserveAspectRatio="none" role="img" aria-label="Magnetic field strength peaks at 337.41 nanoteslas about three seconds before the pass, then falls to 322.64 nanoteslas">
+        <defs>
+          <clipPath id="revealed"><rect height="360"/></clipPath>
+        </defs>
+        <path id="signal" fill="none" stroke="var(--sea)" opacity=".42"/>
+        <g clip-path="url(#revealed)">
+          <path id="area" fill="var(--highlight)" opacity=".42"/>
+          <path id="measured" stroke="var(--accent)" fill="none"/>
+        </g>
+      </svg>
+      <div class="cursor"></div>
+      <div class="ruler"><span>−2 min</span><button id="closest">Closest pass</button><span>+2 min</span></div>
+    </div>
+    <div class="transport">
+      <button class="play">Play</button>
+      <input type="range" aria-label="Magnetic field sample" min="0" max="240" value="0">
+      <button id="peak">At peak</button>
+    </div>
+    <figcaption>10× speed · <span id="utc"></span> · <a href="#orbit" id="to-e21">E21 orbit ↑</a></figcaption>
+  </figure>
+</section>
+<section id="plume" class="library replay night" aria-labelledby="plume-title">
+  <div class="story">
+    <p class="kicker">03 &nbsp; / &nbsp; May 10, 2015</p>
+    <h2 id="plume-title">Ice in the sunlight</h2>
+    <p>Watch the spray below the south pole brighten over 6½ hours. As the viewing angle changed, more sunlight scattered off the ice grains toward Cassini.</p>
+    <p class="source">The brighter plume alone tells us little about how much ice was escaping.</p>
+  </div>
+  <figure>
+    <div class="film"><img src="/plume.webp" alt="Cassini’s camera sequence of a fan of ice grains extending below the moon’s dark edge" loading="lazy" width="3584" height="2688"></div>
+    <div class="reading"><b id="frame-index"></b><span>6½ hours</span></div>
+    <div class="transport">
+      <button class="play">Play</button>
+      <input type="range" aria-label="Plume frame" min="1" max="49" value="1">
+      <button id="compare">Last frame</button>
+    </div>
+    <figcaption><a href="https://science.nasa.gov/photojournal/changing-view-of-the-enceladus-plume/">PIA17198 ↗</a> · NASA/JPL-Caltech/Space Science Institute</figcaption>
+  </figure>
+</section>
 <section id="data" class="library">
   <div class="library-head">
-    <div><p class="kicker">Enceladus &nbsp; / &nbsp; 01</p><h2>Data library</h2></div>
+    <div><p class="kicker">Enceladus &nbsp; / &nbsp; 04</p><h2>Data library</h2></div>
     <a href="#flybys">Jump to flybys ↓</a>
   </div>
   <details open>
@@ -132,6 +239,7 @@
       <p>Camera images reveal cracks and craters. Switch to infrared to see where the ice looks fresher, especially near the south pole.</p>
       <p class="refs"><a href="https://science.nasa.gov/photojournal/map-of-enceladus-october-2009/">Visible map ↗</a>
       <a href="https://science.nasa.gov/photojournal/enceladus-in-the-infrared-map-view/">Infrared map ↗</a>
+      <a href="#plume">Watch the plume ↑</a>
       <a href="https://pds-rings.seti.org/cassini/">PDS archive ↗</a></p>
     </div>
   </details>
@@ -161,6 +269,14 @@
     </div>
   </details>
   <details>
+    <summary>Magnetic field <small>MAG</small></summary>
+    <div>
+      <p>Cassini recorded the strength and direction of Saturn’s magnetic field as it flew past Enceladus.</p>
+      <p class="refs"><a href="#magnetic">Replay the readings ↑</a>
+      <a href="https://pds-ppi.igpp.ucla.edu/data/cassini-mag-cal/">Calibrated measurements ↗</a></p>
+    </div>
+  </details>
+  <details>
     <summary>Hidden ocean <small>Radio + imaging</small></summary>
     <div>
       <p>Gravity tugged on Cassini, slightly shifting its radio signal. That clue and the moon’s tiny wobble point to an ocean beneath the ice. Its shape is inferred.</p>
@@ -170,15 +286,15 @@
   <details>
     <summary>Flight paths <small>SPICE</small></summary>
     <div>
-      <p>Cassini orbited Saturn and swept past Enceladus. The solid line shows where it flew. Dashes trace the path ahead. The diamond marks the closest pass.</p>
-      <p>The four paths come from NASA tracking data. The enlarged illustration faces the moon to guide the eye. The replay does not reconstruct the spacecraft’s orientation.</p>
-      <p class="refs"><a href="#flybys">Explore flybys ↓</a>
+      <p>Cassini orbited Saturn and swept past Enceladus. The short trail on the globe shows the last few seconds of flight. The diamond marks the closest pass.</p>
+      <p>The four paths come from NASA tracking data. The illustrated probe faces Enceladus in the close-up and Saturn on the orbit map. Its actual pointing varied.</p>
+      <p class="refs"><a href="#orbit">Saturn orbits ↑</a><a href="#flybys">Explore flybys ↓</a>
       <a href="https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/">Navigation files ↗</a></p>
     </div>
   </details>
 </section>
 <section id="flybys" class="library">
-  <p class="kicker">Cassini &nbsp; / &nbsp; 02</p>
+  <p class="kicker">Cassini &nbsp; / &nbsp; 05</p>
   <h2>How close did Cassini get?</h2>
   <p>Cassini’s flight plan put six of its 23 numbered flybys within 50 km of the surface.</p>
   <div id="chart">

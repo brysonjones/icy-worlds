@@ -3,6 +3,7 @@ import flights from './flights.json' with { type: 'json' }
 const clamp = x => Math.min(1, Math.max(0, x))
 export const smooth = x => clamp(x) ** 2 * (3 - 2 * clamp(x))
 const duration = 16
+export const midpoint = duration/2
 export const interval = duration + 3
 export const cycle = interval * flights.length
 export const start = 5
@@ -65,6 +66,7 @@ export function flightOverlay() {
   return (pass,state,cssWidth) => {
     const {flight,progress,position,turn,next} = pass
     if (previous !== flight) {
+      name.dataset.encounter=flight.id
       name.textContent = 'Cassini · ' + flight.id
       date.textContent = new Date(flight.closestUTC).toLocaleDateString('en-US',
         {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
@@ -103,33 +105,24 @@ export function flightOverlay() {
     const points = flight.km.map(project)
     const k=Math.floor(progress*(points.length-1))
     const px=1/cssWidth
-    function line(segment,future) {
+    // Only a short wake belongs in the close-up. The full orbit is Saturn-centered.
+    const tail = Math.max(0,k-Math.ceil(points.length*.17))
+    const trail = [...points.slice(tail,k+1),[x,y,z]]
+    ctx.lineCap='round'
+    for (let i=1;i<trail.length;i++) {
+      if (hidden(trail[i-1]) || hidden(trail[i])) continue
       ctx.beginPath()
-      let started=false
-      for (const point of segment) {
-        const [a,b] = point
-        if (hidden(point)) {
-          started=false
-          continue
-        }
-        if (started) ctx.lineTo(a,b)
-        else ctx.moveTo(a,b)
-        started=true
-      }
-      ctx.setLineDash(future?[5*px,6*px]:[])
-      ctx.lineCap='round'
-      ctx.globalAlpha=alpha*.92
-      ctx.lineWidth=4*px
+      ctx.moveTo(trail[i-1][0],trail[i-1][1])
+      ctx.lineTo(trail[i][0],trail[i][1])
+      ctx.globalAlpha=alpha*(i/trail.length)**1.5
+      ctx.lineWidth=5*px
       ctx.strokeStyle=paper
       ctx.stroke()
-      ctx.lineWidth=2*px
+      ctx.lineWidth=3*px
       ctx.strokeStyle=accent
       ctx.stroke()
     }
-    // Anchor dash spacing to the fixed end so the dashes never scroll.
-    line([...points.slice(0,k+1),[x,y,z]],false)
-    line([...points.slice(k+1).reverse(),[x,y,z]],true)
-    ctx.setLineDash([])
+    ctx.globalAlpha=alpha
     const middle=points[(points.length-1)/2]
     if (!hidden(middle)) {
       ctx.save()
@@ -141,23 +134,6 @@ export function flightOverlay() {
       ctx.fillRect(-5*px,-5*px,10*px,10*px)
       ctx.strokeRect(-5*px,-5*px,10*px,10*px)
       ctx.restore()
-    }
-    // Direction of travel is independent of where the probe faces.
-    const i=Math.round((points.length-1)*.79)
-    const [a,b]=points[i]
-    if (!hidden(points[i])) {
-      ctx.translate(a,b)
-      ctx.rotate(Math.atan2(b-points[i-1][1],a-points[i-1][0]))
-      ctx.beginPath()
-      ctx.moveTo(7*px,0)
-      ctx.lineTo(-6*px,6*px)
-      ctx.lineTo(-6*px,-6*px)
-      ctx.closePath()
-      ctx.fillStyle=accent
-      ctx.strokeStyle=paper
-      ctx.lineWidth=1.5*px
-      ctx.stroke()
-      ctx.fill()
     }
   }
 }
