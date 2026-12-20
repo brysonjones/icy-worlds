@@ -11,7 +11,7 @@ const move = (p,d,t) => p.map((x,i)=>x+t*d[i])
 
 // All positions are moon-centered, east-positive Cartesian km. The mapped sphere
 // and the measured geometry share a camera, scale and spherical depth test.
-function scene(canvas, initial, paint, maxPitch=Math.PI/2) {
+export function scene(canvas, initial, paint, maxPitch=Math.PI/2, minPitch=-Math.PI/2, yawLimit=Infinity) {
   const ctx = canvas.getContext('2d')
   const sphere = document.createElement('canvas')
   const gl = sphere.getContext('webgl2',{depth:false,antialias:false})
@@ -63,8 +63,8 @@ function scene(canvas, initial, paint, maxPitch=Math.PI/2) {
     canvas.dataset.ready='true'
   }
   function turn(dx,dy) {
-    camera.yaw-=dx
-    camera.pitch=clamp(camera.pitch+dy,-Math.PI/2,maxPitch)
+    camera.yaw=clamp(camera.yaw-dx,-yawLimit,yawLimit)
+    camera.pitch=clamp(camera.pitch+dy,minPitch,maxPitch)
     schedule()
   }
   function reset(view=initial) {
@@ -176,60 +176,4 @@ export function jetModel() {
     model.schedule()
   }
   pole.onclick=()=>model.reset(pole.textContent==='Pole view'?{yaw:-1.2,pitch:-Math.PI/2}:undefined)
-}
-
-export function fieldModel({positions,vectors,values}) {
-  const paper=color('paper'), ink=color('ink')
-  const shades=values.map(v=>{
-    const fraction=clamp((v-323)/14,0,1)
-    return 'color-mix(in srgb,'+color('accent')+' '+(100*fraction)+'%,'+color('highlight')+')'
-  })
-  let sample=117
-  const model=scene($('#field'),{yaw:-.89,pitch:-.52},({ctx,w,h,moon,rotate})=>{
-    const path=positions.map(rotate)
-    const xs=path.map(p=>p[0]), ys=path.map(p=>p[1])
-    const left=Math.min(-252,...xs),right=Math.max(252,...xs)
-    const top=Math.min(-252,...ys),bottom=Math.max(252,...ys)
-    const scale=Math.min((w-40)/(right-left),(h-48)/(bottom-top+195))
-    const point=moon(w/2-(left+right)*scale/2,h/2-(top+bottom+110)*scale/2,scale)
-    const track=positions.map(point)
-    ctx.lineCap='round'
-    ctx.lineJoin='round'
-    function line(x,y,a,b,width,stroke) {
-      ctx.beginPath()
-      ctx.moveTo(x,y)
-      ctx.lineTo(a,b)
-      ctx.lineWidth=width
-      ctx.strokeStyle=stroke
-      ctx.stroke()
-    }
-    for(let i=1;i<track.length;i++) {
-      const [x,y,visible]=track[i]
-      const [a,b,prev]=track[i-1]
-      if(visible && prev) line(x,y,a,b,w>450?6:4,shades[i])
-    }
-    function arrow(i,focus) {
-      const [x,y,visible]=track[i]
-      if(!visible) return
-      const [a,b,front]=point(move(positions[i],vectors[i],.49))
-      if(!front) return
-      const angle=Math.atan2(b-y,a-x)
-      const size=focus?9:5
-      const stroke=focus?ink:shades[i]
-      line(x,y,a,b,focus?3:1.7,stroke)
-      for(const sign of [-1,1]) {
-        line(a,b,a-size*Math.cos(angle+sign*.55),b-size*Math.sin(angle+sign*.55),focus?3:1.7,stroke)
-      }
-    }
-    for(let i=0;i<=240;i+=12) arrow(i,false)
-    arrow(sample,true)
-    const [x,y,front]=track[sample]
-    if(front) {
-      dot(ctx,x,y,11,ink)
-      dot(ctx,x,y,8,paper)
-      dot(ctx,x,y,5,shades[sample])
-    }
-  })
-  $('#field-reset').onclick=()=>model.reset()
-  return i=>{sample=i;model.schedule()}
 }

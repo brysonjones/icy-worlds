@@ -32,5 +32,5 @@ Use the six variables in `themes.css` as the source of truth. Use ink on paper f
 
 - Start with what a visitor can see. Use everyday words and short sentences. Put instrument names, source files and caveats one level deeper.
 - Separate the art from the map. The close-up uses a short wake and a target-facing probe. The orbit view uses a thicker line for elapsed flight and an enlarged marker that faces Saturn. Never place invented terrain, trajectory lines or instrument footprints on the data layer.
-- Keep scientific colors independent of the brand. State the source, units and meaning of false color. Label estimates, planning data and models. Preserve instrument credits and keep original files traceable.
+- Keep scientific colors independent of the brand. State the source, units and meaning of false color. Label estimates, planning data and models. Cite observations with bracketed numbers that link to one ordered reference list at the bottom. Keep instrument credits and links to the original files there.
 - Render only while the scene is visible. Stop the animation loop on pause and load the second map after the first. Maintain a usable fallback for browsers without WebGL.

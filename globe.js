@@ -146,6 +146,10 @@ export function initGlobe(canvas) {
     const name=state.blend>=.5?'infrared':'visible'
     if(canvas.dataset.map!==name) {
       canvas.dataset.map=name
+      const id=name==='visible'?2:3
+      const citation=document.querySelector('#map-cite')
+      citation.href='#ref-'+id
+      citation.textContent='['+id+']'
       for (const b of buttons) b.setAttribute('aria-pressed',String(b.dataset.layer===name))
     }
     const note=failed?'Map unavailable. Select the layer to retry.':

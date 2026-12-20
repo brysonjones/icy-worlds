@@ -1,5 +1,4 @@
-"""Rebuild the Saturn map, magnetic trace and image sequence. See README.md."""
-from datetime import datetime, timedelta
+"""Rebuild the Saturn map and image sequence. See README.md."""
 import json
 from pathlib import Path
 import subprocess
@@ -64,33 +63,6 @@ def orbit(flight):
                 encounter=round(t - start, 3), points=points)
 
 
-def magnetic():
-    file = source("https://pds-ppi.igpp.ucla.edu/data/cassini-mag-cal/data-1sec-krtp/"
-                  "2015/15294_15308_224_FGM_KRTP_1S.TAB")
-    start = datetime.fromisoformat("2015-10-28T15:20:41.5")
-    values, positions, vectors = [], [], []
-    with file.open() as rows:
-        for row in rows:
-            if not "2015-10-28T15:20:41.5" <= row[:21] <= "2015-10-28T15:24:41.5":
-                continue
-            utc, br, bt, bp, total, count = row.split()
-            assert datetime.fromisoformat(utc) == start + timedelta(seconds=len(values))
-            assert int(count) > 0 and 0 < float(total) < 1000
-            values.append(float(total))
-            t = spice.str2et(utc)
-            positions.append(spice.spkpos("-82", t, "IAU_ENCELADUS", "NONE", "602")[0].round(2).tolist())
-            # PDS KRTP basis at Cassini, expressed in the moon's rotating frame.
-            transform = spice.pxform("J2000", "IAU_ENCELADUS", t)
-            r = unit(saturn(t))
-            north = spice.pxform("IAU_SATURN", "J2000", t)[:, 2]
-            phi = unit(np.cross(north, r))
-            theta = np.cross(phi, r)
-            field = float(br)*r + float(bt)*theta + float(bp)*phi
-            vectors.append((transform @ field).round(3).tolist())
-    assert len(values) == 241
-    return dict(start=start.isoformat(timespec="milliseconds") + "Z", values=values, positions=positions, vectors=vectors)
-
-
 def plume():
     movie = source("https://assets.science.nasa.gov/content/dam/science/psd/"
                    "photojournal/pia/pia17/pia17198/PIA17198.mp4")
@@ -101,6 +73,6 @@ def plume():
                     "-frames:v", "1", "-quality", "90", "public/plume.webp"], check=True)
 
 
-data = dict(orbits=[orbit(f) for f in flights], magnetic=magnetic())
+data = dict(orbits=[orbit(f) for f in flights])
 Path("public/observations.json").write_text(json.dumps(data, separators=(",", ":")) + "\n")
 plume()

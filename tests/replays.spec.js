@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test'
 import {readFileSync} from 'node:fs'
 
 test('Saturn paths cover one revolution and meet the moon at each flyby',()=>{
-  const {orbits,magnetic} = JSON.parse(readFileSync('public/observations.json','utf8'))
+  const {orbits} = JSON.parse(readFileSync('public/observations.json','utf8'))
   const flights = JSON.parse(readFileSync('flights.json','utf8'))
   expect(orbits.map(o=>o.id)).toEqual(flights.map(f=>f.id))
   for (const [i,{start,points,encounter}] of orbits.entries()) {
@@ -16,17 +16,10 @@ test('Saturn paths cover one revolution and meet the moon at each flyby',()=>{
     expect(points.filter((p,i)=>i && points[i-1][1]*p[1]<0)).toHaveLength(2)
     expect(points.every((p,i)=>!i || points[i-1][0]<p[0])).toBeTruthy()
   }
-  expect(magnetic.positions).toHaveLength(241)
-  expect(magnetic.vectors).toHaveLength(241)
-  expect(Math.hypot(...magnetic.positions[120])).toBeCloseTo(297.4,0)
-  expect(magnetic.vectors.every((v,i)=>Math.abs(Math.hypot(...v)-magnetic.values[i])<.1)).toBe(true)
-  expect(magnetic.values).toHaveLength(241)
-  expect(Math.max(...magnetic.values)).toBe(337.41)
-  expect(magnetic.values.indexOf(337.41)).toBe(117)
 })
 
 for(const width of [1440,320]){
-  test('Linked orbit, field and plume controls at '+width,async({page})=>{
+  test('Orbit dropdown and interactive 3D views at '+width,async({page})=>{
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
     await page.setViewportSize({width,height:width===320?568:900})
@@ -50,7 +43,7 @@ for(const width of [1440,320]){
     }
     await page.locator('#close-up').click()
     await expect(page.locator('#globe')).toHaveAttribute('data-encounter','E22')
-    for(const id of ['field','jets']){
+    for(const id of ['cutaway','molecule','jets']){
       const canvas=page.locator('#'+id)
       await canvas.scrollIntoViewIfNeeded()
       await expect(canvas).toHaveAttribute('data-ready','true')
@@ -65,26 +58,59 @@ for(const width of [1440,320]){
     await expect(page.locator('#jet-count')).not.toHaveText('98 jets')
     await page.locator('#fracture').selectOption('')
     await expect(page.locator('#jet-count')).toHaveText('98 jets')
-    await page.locator('#peak').click()
-    await expect(page.locator('#utc')).toHaveText('15:22:38.5 UTC')
-    await expect(page.locator('#strength')).toHaveText('337.41 nT')
-    await page.locator('#compare').click()
-    await page.locator('.film img').evaluate(e=>e.decode())
-    await expect(page.locator('#frame-index')).toHaveText('Frame 49 / 49')
-    const last=await page.locator('.film').screenshot()
-    await page.locator('#compare').click()
-    await expect(page.locator('#frame-index')).toHaveText('Frame 1 / 49')
-    expect(last.equals(await page.locator('.film').screenshot())).toBe(false)
-    for(const id of ['plume','magnetic','orbit']){
-      const play=page.locator('#'+id+' .play')
-      const range=page.locator('#'+id+' input')
-      await range.press('Home')
-      await play.click()
-      await expect.poll(()=>range.inputValue()).not.toEqual(await range.getAttribute('min'))
-      await play.click()
-      await expect(play).toHaveText('Play')
+    await expect(page.locator('#film-toggle')).toHaveAttribute('aria-label','Play plume sequence')
+    await expect(page.locator('#plume input,#compare,#frame-index')).toHaveCount(0)
+    for(const [layer,phrase] of [['ice','1.5–5 km'],['rock','90 °C'],['ocean','25 million']]){
+      await page.locator('[data-depth='+layer+']').click()
+      await expect(page.locator('#depth-fact')).toContainText(phrase)
     }
+    for(const [name,range] of [['Hydrogen','0.4–1.4%'],['Ammonia','0.4–1.3%'],['Carbon dioxide','0.3–0.8%'],['Methane','0.1–0.3%'],['Water vapor','96–99%']]){
+      await page.getByRole('button',{name,exact:true}).click()
+      await expect(page.locator('#gas-name')).toHaveText(name)
+      await expect(page.locator('#amount')).toHaveText(range)
+    }
+    const play=page.locator('#orbit .play'),range=page.locator('#orbit input')
+    await range.press('Home')
+    await play.click()
+    await expect.poll(()=>range.inputValue()).not.toEqual('0')
+    await play.click()
+    await expect(play).toHaveText('Play')
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width)
     expect(errors).toEqual([])
   })
 }
+
+test('Plume autoplays and stops when paused or outside the viewport',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.goto('/#plume')
+  const film=page.locator('.film img')
+  await page.locator('.film').scrollIntoViewIfNeeded()
+  await film.evaluate(img=>img.decode())
+  const position=()=>film.evaluate(img=>img.style.transform)
+  const start=await position()
+  await expect.poll(position).not.toBe(start)
+  await page.getByLabel('Pause plume sequence').click()
+  const paused=await position()
+  await page.waitForTimeout(550)
+  expect(await position()).toBe(paused)
+  await page.getByLabel('Play plume sequence').click()
+  await expect.poll(position).not.toBe(paused)
+  await page.evaluate(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'instant'}))
+  await page.waitForTimeout(400)
+  const stopped=await position()
+  await page.waitForTimeout(550)
+  expect(await position()).toBe(stopped)
+  await page.locator('.film').scrollIntoViewIfNeeded()
+  await expect.poll(position).not.toBe(stopped)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await expect(page.getByLabel('Play plume sequence')).toBeVisible()
+})
+
+
+test('Legacy links land on the relevant views',async({page})=>{
+  for (const [legacy,current] of [['flybys','orbit'],['data','references']]){
+    await page.goto('/?link='+legacy+'#'+legacy)
+    await expect(page).toHaveURL(new RegExp('#'+current+'$'))
+    await expect(page.locator('#'+current+' h2')).toBeInViewport()
+  }
+})

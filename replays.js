@@ -1,4 +1,6 @@
-import { fieldModel, jetModel } from './models.js'
+import { chemistry } from './chemistry.js'
+import { interior } from './interior.js'
+import { jetModel } from './models.js'
 import flights from './flights.json' with { type: 'json' }
 
 const $ = selector => document.querySelector(selector)
@@ -7,7 +9,7 @@ const setText = (node, text) => {
 }
 
 // Each replay owns its clock. Time stops off screen, when hidden or on manual seek.
-function player(selector, seconds, render, {preview, holdAt, auto = false} = {}) {
+function player(selector, seconds, render, {holdAt, auto = false} = {}) {
   const figure = $(selector+' figure')
   const button = figure.querySelector('.play')
   const range = figure.querySelector('input')
@@ -40,15 +42,13 @@ function player(selector, seconds, render, {preview, holdAt, auto = false} = {})
     setText(button, playing ? 'Pause' : value >= max ? 'Replay' : 'Play')
   }
   function stop(v = value) {
-    preview = undefined
     hold = 0
     draw(v)
     playing = false
     schedule()
   }
   button.onclick = () => {
-    if (value >= max || preview!==undefined) draw(min)
-    preview = undefined
+    if (value >= max) draw(min)
     playing = !playing
     schedule()
   }
@@ -58,7 +58,7 @@ function player(selector, seconds, render, {preview, holdAt, auto = false} = {})
     schedule()
   }).observe(figure)
   document.addEventListener('visibilitychange',schedule)
-  draw(preview ?? min)
+  draw(min)
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   if (auto && !motion.matches) playing = true
   motion.addEventListener('change', () => { if (motion.matches) stop() })
@@ -146,7 +146,6 @@ function orbitMap(orbits) {
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('#orbit .play').click()
   }
   dropdown.onchange = () => select(dropdown.value)
-  $('#chart-orbit').onclick = event => select(event.currentTarget.dataset.encounter || 'E21')
   $('.explore').onclick = () => select($('#globe').dataset.encounter || 'E21')
   $('#jump').onclick = () => stop(crossing/duration*10000)
   $('#close-up').onclick = () => {
@@ -155,59 +154,43 @@ function orbitMap(orbits) {
   }
 }
 
-function magnetometer(data) {
-  const {start,values} = data
-  const peak = values.indexOf(Math.max(...values))
-  const show = fieldModel(data)
-  let prior
-  function render(v) {
-    const i = Math.round(v)
-    const label = i===120 ? 'Closest sample' : Math.abs(i-120)+' s '+(i<120?'before':'after')+' flyby'
-    const reading = values[i].toFixed(2)+' nT'
-    if (prior!==i) {
-      prior = i
-      show(i)
-      const [x,y,z]=data.vectors[i]
-      const tilt=Math.atan2(Math.hypot(x,y),-z)*180/Math.PI
-      setText($('#tilt'),tilt.toFixed(1)+'° tilt')
-      setText($('#strength'),reading)
-      setText($('#field-time'),label)
-      setText($('#utc'),new Date(Date.parse(start)+i*1000).toISOString().slice(11,21)+' UTC')
-    }
-    return label+', '+reading
-  }
-  const stop = player('#magnetic',24,render,{preview:peak})
-  $('#peak').onclick = () => stop(peak)
-}
-
+// Loop the ordered camera frames at four stills per second. The tiny cropped
+// sheet avoids decoding the title cards, credits and transitions in the source.
 function plume() {
-  const image = $('.film img'), compare = $('#compare')
-  let index
-  const stop = player('#plume',12,v=>{
-    const i = Math.round(v)-1
-    const label = 'Frame '+(i+1)+' / 49'
-    if (i!==index) {
-      index = i
-      image.style.transform = 'translate('+(-i%7*100/7)+'%,'+(-Math.floor(i/7)*100/7)+'%)'
-      setText($('#frame-index'),label)
-      setText(compare,i===48?'First frame':'Last frame')
-    }
-    return label
-  })
-  compare.onclick = () => stop(index===48 ? 1 : 49)
+  const image=$('.film img'), button=$('#film-toggle')
+  const motion=matchMedia('(prefers-reduced-motion: reduce)')
+  let running=!motion.matches, visible=false, timer, frame=0
+  function next() {
+    frame=(frame+1)%49
+    image.style.transform='translate('+(-frame%7*100/7)+'%,'+(-Math.floor(frame/7)*100/7)+'%)'
+  }
+  function schedule() {
+    clearInterval(timer)
+    button.setAttribute('aria-label',(running?'Pause':'Play')+' plume sequence')
+    button.toggleAttribute('data-paused',!running)
+    if (running && visible && !document.hidden && image.naturalWidth) timer=setInterval(next,250)
+  }
+  image.addEventListener('load',schedule)
+  button.onclick=()=>{running=!running;schedule()}
+  motion.addEventListener('change',()=>{running=!motion.matches;schedule()})
+  document.addEventListener('visibilitychange',schedule)
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting
+    schedule()
+  }).observe(image.parentElement)
+  schedule()
 }
 
 export async function initReplays() {
   plume()
   jetModel()
+  interior()
+  chemistry()
   try {
-    const {orbits,magnetic} = await (await fetch('/observations.json')).json()
+    const {orbits} = await (await fetch('/observations.json')).json()
     orbitMap(orbits)
-    magnetometer(magnetic)
   } catch (error) {
     console.error(error)
-    for (const id of ['#orbit','#magnetic']) {
-      $(id+' figure').textContent='Replay unavailable. Reload to try again.'
-    }
+    $('#orbit figure').textContent='Replay unavailable. Reload to try again.'
   }
 }

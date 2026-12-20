@@ -35,16 +35,14 @@ for(const [width,height] of [[1440,900],[1280,720],[1024,768],[768,1024],[390,84
     await expect(globe).toHaveAttribute('data-map','infrared')
     await expect(page.locator('#map-note')).toContainText('fresher ice')
     await page.locator('.explore').click()
-    await page.getByText('Plume chemistry').click()
-    await expect(page.getByText('Gas samples',{exact:false})).toBeVisible()
-    await page.getByText('Jump to flybys',{exact:false}).click()
-    await expect(page.locator('.points button')).toHaveCount(23)
-    await page.getByLabel('Next flyby').click()
-    await expect(page.locator('output')).toContainText('169.0 km')
-    await page.locator('.points button').last().click()
-    await expect(page.locator('output')).toContainText('E22')
-    await page.locator('#chart-orbit').click()
-    await expect(page.locator('#encounter')).toHaveValue('E22')
+    await expect(page.locator('#map-cite')).toHaveAttribute('href','#ref-3')
+    await expect(page.locator('#encounter option')).toHaveCount(23)
+    await expect(page.locator('#magnetic,#flybys,#data,#chart')).toHaveCount(0)
+    await expect(page.locator('#references li')).toHaveCount(14)
+    await expect(page.locator('section:not(#references) a[href^="https"]')).toHaveCount(0)
+    expect(await page.locator('.cite').evaluateAll(links=>links.every(a=>
+      document.querySelector(a.hash)?.id==='ref-'+a.textContent.slice(1,-1)
+    ))).toBe(true)
     expect(errors).toEqual([])
   })
 }
@@ -56,8 +54,8 @@ test('Eclipse artwork and Glacier colors are consistent on old preview links', a
     await expect(page.locator('.orbit,.halo')).toHaveCount(0)
     await expect(page.locator('.stars circle')).toHaveCount(46)
   }
-  await page.locator('.mast-nav a[href="#flybys"]').click()
-  await expect(page.locator('#flybys h2')).toBeInViewport()
+  await page.locator('.mast-nav a[href="#references"]').click()
+  await expect(page.locator('#references h2')).toBeInViewport()
 })
 test('No WebGL fallback',async({page})=>{
   await page.addInitScript(()=>{
@@ -69,9 +67,11 @@ test('No WebGL fallback',async({page})=>{
   await page.goto('/')
   await expect(page.locator('#globe')).toHaveAttribute('data-map','visible')
   await page.getByText('Infrared',{exact:true}).click()
+  await page.locator('#cutaway').scrollIntoViewIfNeeded()
+  await expect(page.locator('#cutaway')).toHaveAttribute('data-ready','true')
   await expect(page.locator('#globe')).toHaveAttribute('data-map','infrared')
 })
-test('Flyby totals match the published analysis',()=>{
+test('Flyby source file retains all mission planning values',()=>{
   const rows=readFileSync('public/flybys.csv','utf8').trim().split('\n').slice(1).map(row=>row.split(','))
   expect(rows).toHaveLength(23)
   expect(rows.filter(r=>Number(r[2])<50)).toHaveLength(6)

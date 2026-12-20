@@ -81,7 +81,9 @@ export function flightOverlay() {
     const direction = flight.saturn.map((v,i)=>mix(v,next.saturn[i],turn))
     const [sx,sy,depth] = projection({...state,zoom:252/.455})(direction)
     const dx=sx-.5, dy=sy-.5
-    const radius=545
+    // Preserve bearing while fitting the illustrated rings on small screens.
+    const room=400*innerWidth/cssWidth-112
+    const radius=Math.min(545,room/Math.max(.01,Math.abs(dx)))
     saturn.setAttribute('transform','translate('+(400+dx*radius)+' '+(400+dy*radius)+') rotate(-24)')
     saturn.setAttribute('opacity',smooth(-depth/.20)*smooth((.985-Math.abs(dy))/.19))
     const project = projection(state)
