@@ -177,13 +177,13 @@ test('Chemistry rotates, cycles substances and separates ice grains from gas sam
     const button=page.getByRole('button',{name,exact:true})
     await button.click()
     await expect(button).toHaveAttribute('aria-pressed','true')
-    await expect(page.locator('#sample-source')).toHaveAttribute('href',name==='Phosphorus'?'#ref-15':'#ref-13')
+    await expect(page.locator('#sample-source')).toHaveAttribute('href',name==='Phosphorus'?'#ref-15':'#ref-17')
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
     layers.add(await snapshot())
   }
   expect(layers.size).toBe(6)
-  await expect(page.locator('#sample-type')).toHaveText('in ice grains')
-  await expect(page.locator('#amount')).toHaveText('Phosphates')
+  await expect(page.locator('#sample-type')).toHaveText('estimated in ocean water (mass/volume)')
+  await expect(page.locator('#amount')).toHaveText('0.0025–0.065%')
   await expect(page.locator('#gas-fact')).toContainText('E ring')
   await page.getByLabel('Play chemistry animation').click()
   const moving=await snapshot()
@@ -195,4 +195,16 @@ test('Chemistry rotates, cycles substances and separates ice grains from gas sam
   await page.waitForTimeout(300)
   expect(await snapshot()===hidden).toBe(true)
   expect(errors).toEqual([])
+})
+
+test('Both jet views use the 98 published vectors in the source download',async()=>{
+  const vectors=JSON.parse(readFileSync('jets.json','utf8'))
+  const rows=readFileSync('public/jets.csv','utf8').trim().split('\n').slice(1)
+  expect(rows).toHaveLength(98)
+  const catalog=rows.map((row,i)=>{
+    const [id,lat,west,tilt,azimuth,fracture]=row.split(',')
+    expect(Number(id)).toBe(i+1)
+    return [Number(lat),Number(west),Number(tilt),Number(azimuth),fracture]
+  })
+  expect(catalog.sort()).toEqual(vectors.sort())
 })

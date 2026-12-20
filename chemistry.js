@@ -20,8 +20,11 @@ const substances=[
     'Both microbes and geological processes can produce methane. Cassini couldn’t tell what made it here.'],
   ['Ammonia','0.4–1.3%','N','H',pyramid,
     'Ammonia acts like antifreeze. When it dissolves in water, it lowers the temperature at which the water freezes.'],
-  ['Phosphorus','Phosphates','P','O',tetrahedron,
-    'Scientists found phosphates in some of the ice grains Cassini collected in Saturn’s E ring. On Earth, cells use phosphorus to build DNA and transfer energy.']
+  // Postberg et al. (2023) inferred 0.8–21 mmol phosphate per liter.
+  // Each phosphate carries one P. Multiply by 30.974 mg/mmol and divide
+  // by 10,000 to convert mg P/L into grams P per 100 mL (% mass/volume).
+  ['Phosphorus','0.0025–0.065%','P','O',tetrahedron,
+    'Phosphates in ice grains from Saturn’s E ring suggest 25–650 mg of phosphorus per liter of ocean water. Freezing can change the mix of salts in each grain, adding uncertainty.']
 ]
 
 const palette=getComputedStyle(document.documentElement)
@@ -121,19 +124,19 @@ export function chemistry() {
     pitch=[-.33,.3,.25,-.34,-.58,-.38][index]
     const [name,amount,center,,,fact]=substances[i]
     const ice=center==='P'
-    document.querySelector('#sample-type').textContent=ice?'in ice grains':'of plume gas by volume'
+    document.querySelector('#sample-type').textContent=ice?'estimated in ocean water (mass/volume)':'of plume gas by volume'
     const source=document.querySelector('#sample-source')
-    source.href=ice?'#ref-15':'#ref-13'
-    source.textContent=ice?'[15]':'[13]'
+    source.href=ice?'#ref-15':'#ref-17'
+    source.textContent=ice?'[15]':'[17]'
     buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)))
     document.querySelector('#gas-name').textContent=name
     document.querySelector('#amount').textContent=amount
     document.querySelector('#gas-fact').textContent=fact
-    if(name==='Hydrogen') {
+    if(ice || name==='Hydrogen') {
       const link=document.createElement('a')
-      link.href='#ref-12'
+      link.href=ice?'#ref-18':'#ref-16'
       link.className='cite'
-      link.textContent='[12]'
+      link.textContent=ice?'[18]':'[16]'
       document.querySelector('#gas-fact').append(' ',link)
     }
     canvas.setAttribute('aria-label',(ice?'Phosphate group':name+' molecule')+'. Drag or use arrow keys to rotate. Home resets.')

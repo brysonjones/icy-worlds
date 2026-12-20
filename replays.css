@@ -110,7 +110,21 @@
 .jet-tools>* { pointer-events:auto; }
 .jet-tools select,.jet-tools button { border:1px solid #def2ef80; background:#082f49e6; font-size:14px; height:44px; }
 #plume figcaption { font-size:clamp(16px,1.27vw,20px); max-width:56ch; }
-#plume figcaption strong { color:var(--highlight); }
+#plume h3 small { margin-left:8px; white-space:nowrap; }
+.findings {
+  display:grid; grid-column:1/-1; grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:clamp(24px,4vw,64px); row-gap:.8em; padding-top:1.8em; border-top:1px solid var(--line);
+}
+.library .findings h3, #plume .findings h3 {
+  grid-column:1/-1; font-size:clamp(21px,2vw,30px); margin:0; line-height:1.2; letter-spacing:-.025em; text-wrap:balance;
+}
+.findings p { margin:0; font-size:clamp(16px,1.27vw,20px); }
+.findings strong { color:var(--action); }
+#other-compounds { margin-top:1.5em; }
+@media(max-width:850px) {
+  .findings { grid-template-columns:minmax(0,1fr); }
+  #tiger-stripes { margin-top:.5em; }
+}
 .spray-view { position:relative; max-width:610px; margin:auto; }
 #spray { aspect-ratio:1; border-radius:50%; background:var(--ink); touch-action:pan-y; }
 #spray-toggle {
@@ -136,7 +150,7 @@
 .sample h3 { font-size:clamp(23px,2.2vw,38px); margin:0; line-height:1.2; letter-spacing:-.03em; }
 .sample p { margin:0; font-size:clamp(16px,1.25vw,20px); }
 #molecule { aspect-ratio:1; max-width:112px; justify-self:end; }
-#amount { color:var(--accent); font-size:1.2em; font-variant-numeric:tabular-nums; }
+#amount { white-space:nowrap; color:var(--accent); font-size:1.2em; font-variant-numeric:tabular-nums; }
 #gas-fact { grid-column:1/-1; min-height:4.5em; max-width:44ch; }
 @media(max-width:850px) {
   #interior,#chemistry { grid-template-columns:minmax(0,1fr); gap:1.2em; }
