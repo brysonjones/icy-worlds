@@ -8,62 +8,75 @@ const setText = (node, text) => {
   if (node.textContent !== text) node.textContent = text
 }
 
-// Each replay owns its clock. Time stops off screen, when hidden or on manual seek.
-function player(selector, seconds, render, {holdAt, auto = false} = {}) {
-  const figure = $(selector+' figure')
+// Accelerate each complete revolution equally and hold the exact SPICE
+// encounter sample before continuing through the rest of that orbit.
+function orbitClock(render, encounter, advance) {
+  const figure = $('#orbit figure')
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const button = figure.querySelector('.play')
-  const range = figure.querySelector('input')
-  const [min, max] = [+range.min, +range.max]
-  let value, last, frame, playing = false, visible = false
+  const rail = figure.querySelector('.timeline')
+  const range = rail.querySelector('input')
+  const steps = Number(range.max)
+  const revolution = 18000
+  let value=0, last=0, frame, hold=0, playing=!motion.matches, visible=false
   function draw(v) {
-    value = Math.min(max, v)
-    range.value = value
-    const label = render(value)
-    range.setAttribute('aria-valuetext', label)
+    value = Math.max(0,Math.min(1,v))
+    range.value = value*steps
+    rail.style.setProperty('--position',value*100+'%')
+    const atPass = Math.abs(value-encounter())<1e-8
+    rail.classList.toggle('at-pass',atPass)
+    const label = render(value,atPass)
+    if(range.getAttribute('aria-valuetext')!==label) range.setAttribute('aria-valuetext',label)
   }
-  let hold = 0
   function tick(now) {
-    const dt = last ? Math.min(now-last, 150) : 0
-    const next = value + dt*(max-min)/(1000*seconds)
-    const mark = holdAt?.()
-    if (hold>0) hold -= dt
-    else if (value < mark && mark <= next) {
-      draw(mark)
-      hold = 2400
-    } else draw(next)
-    last = now
-    if (value >= max) return stop()
-    frame = requestAnimationFrame(tick)
+    const dt = last ? Math.min(now-last,150) : 0
+    last=now
+    if (hold>0) hold-=dt
+    else if (value>=1) {
+      advance()
+      draw(0)
+      if(!motion.matches) $('.system').animate([{opacity:.2},{opacity:1}],{duration:420})
+    } else {
+      const next=value+dt/revolution
+      if (value<encounter() && next>=encounter()) {
+        draw(encounter())
+        hold=2000
+      } else draw(next)
+    }
+    frame=requestAnimationFrame(tick)
   }
   function schedule() {
     cancelAnimationFrame(frame)
-    last = 0
-    if (playing && visible && !document.hidden) frame = requestAnimationFrame(tick)
-    setText(button, playing ? 'Pause' : value >= max ? 'Replay' : 'Play')
+    last=0
+    if (playing && visible && !document.hidden) frame=requestAnimationFrame(tick)
+    button.toggleAttribute('data-paused',!playing)
+    button.setAttribute('aria-label',playing?'Pause orbit replay':'Play orbit replay')
   }
-  function stop(v = value) {
-    hold = 0
+  function seek(v, autoplay=false) {
+    hold=0
+    playing=autoplay && !motion.matches
     draw(v)
-    playing = false
     schedule()
   }
-  button.onclick = () => {
-    if (value >= max) draw(min)
-    playing = !playing
-    schedule()
+  button.onclick=()=>{playing=!playing;schedule()}
+  // Snap pointer input near the diamond to the actual instant. Keyboard
+  // steps remain fine-grained on either side of the marked encounter.
+  let pointer=false
+  range.onpointerdown=()=>{pointer=true}
+  range.onkeydown=()=>{pointer=false}
+  range.oninput=()=>{
+    const t=Number(range.value)/steps
+    const distance=Math.abs(t-encounter())
+    seek(distance<(pointer ? 8/rail.clientWidth : .5/steps) ? encounter() : t)
   }
-  range.oninput = () => stop(+range.value)
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting
     schedule()
   }).observe(figure)
   document.addEventListener('visibilitychange',schedule)
-  draw(min)
-  const motion = matchMedia('(prefers-reduced-motion: reduce)')
-  if (auto && !motion.matches) playing = true
-  motion.addEventListener('change', () => { if (motion.matches) stop() })
-  schedule()
-  return stop
+  motion.addEventListener('change',()=>{playing=!motion.matches;schedule()})
+  seek(0,true)
+  return seek
 }
 
 function orbitMap(orbits) {
@@ -72,7 +85,8 @@ function orbitMap(orbits) {
     const date = new Date(flight.closestUTC).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})
     dropdown.add(new Option(flight.id+'  ·  '+date,flight.id))
   }
-  const date = $('#mission-date'), elapsed = $('#elapsed')
+  const timeline = $('.timeline')
+  const shortDate = new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'numeric'})
   const ship = $('#ship'), icon = $('#ship image'), moon = $('#little-moon'), track = $('#progress-track')
   const stamp = new Intl.DateTimeFormat('en-US', {
     timeZone:'UTC', month:'short',day:'numeric',year:'numeric'
@@ -88,6 +102,11 @@ function orbitMap(orbits) {
     start = Date.parse(orbit.start)
     duration = orbit.points.at(-1)[0]
     crossing = orbit.encounter
+    timeline.style.setProperty('--crossing',100*crossing/duration+'%')
+    timeline.style.setProperty('--day',100*86400/duration+'%')
+    setText($('#orbit-start'),shortDate.format(start))
+    setText($('#orbit-end'),shortDate.format(start+duration*1000))
+    setText($('#flyby-date'),'Flyby · '+shortDate.format(start+crossing*1000))
     // Rotate the whole projected plane together, preserving both scales.
     const tilt = -.16, c = Math.cos(tilt), s = Math.sin(tilt)
     const rotate = (x,y) => [x*c+y*s,x*s-y*c]
@@ -117,8 +136,8 @@ function orbitMap(orbits) {
     $('#saturn').setAttribute('transform','translate('+center+')')
     $('#meeting').setAttribute('transform','translate('+samples.find(p=>p[0]===crossing).slice(1,3)+')')
   }
-  function render(value) {
-    const t = value/10000*duration
+  function render(value, at) {
+    const t = at ? crossing : value*duration
     const i = Math.max(1,samples.findIndex(p=>p[0]>=t))
     const a = samples[i-1], b = samples[i]
     const lerp = k => a[k]+(b[k]-a[k])*(t-a[0])/(b[0]-a[0])
@@ -129,27 +148,20 @@ function orbitMap(orbits) {
     icon.setAttribute('transform','rotate('+angle+')')
     moon.setAttribute('transform','translate('+lerp(3)+','+lerp(4)+')')
     track.setAttribute('stroke-dashoffset',length-lerp(5))
-    const at = Math.abs(t-crossing)<duration/20000
     ship.classList.toggle('meeting',at)
     const day = stamp.format(start+t*1000)
-    const label = at ? orbits[current].id+' · Flyby' :
-      (t/86400).toFixed(1)+' / '+(duration/86400).toFixed(1)+' days'
-    setText(date,day)
-    setText(elapsed,label)
-    return day+' · '+label
+    return day+(at?' · '+orbits[current].id+' flyby':'')
   }
-  prepare(21)
-  const stop = player('#orbit',32,render,{auto:true,holdAt:()=>crossing/duration*10000})
-  const select = id => {
+  prepare(orbits.findIndex(o=>o.id==='E21'))
+  const seek=orbitClock(render,()=>crossing/duration,()=>prepare((current+1)%orbits.length))
+  const select=id=>{
     prepare(orbits.findIndex(o=>o.id===id))
-    stop(0)
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('#orbit .play').click()
+    seek(0,true)
   }
   dropdown.onchange = () => select(dropdown.value)
   $('.explore').onclick = () => select($('#globe').dataset.encounter || 'E21')
-  $('#jump').onclick = () => stop(crossing/duration*10000)
   $('#close-up').onclick = () => {
-    stop(crossing/duration*10000)
+    seek(crossing/duration)
     $('#globe').dispatchEvent(new CustomEvent('encounter',{detail:current}))
   }
 }

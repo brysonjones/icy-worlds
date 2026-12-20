@@ -143,11 +143,23 @@
         <image href="/cassini.svg" width="56" height="56" x="-28" y="-28"/>
       </g>
     </svg>
-    <div class="reading"><b id="mission-date"></b><span id="elapsed"></span></div>
-    <div class="transport">
-      <button class="play">Play</button>
-      <input type="range" aria-label="Time in Saturn orbit" min="0" max="10000" value="0">
-      <button id="jump">At flyby</button>
+    <div class="orbit-clock">
+      <button class="play" aria-label="Pause orbit replay">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path class="pause-mark" d="M4 3h4v14H4zm8 0h4v14h-4z"/>
+          <path class="play-mark" d="M5 2 18 10 5 18Z"/>
+        </svg>
+      </button>
+      <div class="timeline">
+        <div class="rail" aria-hidden="true">
+          <span class="passed"></span><span class="cursor"></span>
+          <span class="flyby-pin"></span>
+        </div>
+        <div class="dates" aria-hidden="true">
+          <span id="orbit-start"></span><span id="flyby-date"></span><span id="orbit-end"></span>
+        </div>
+        <input type="range" aria-label="Time in Saturn orbit" min="0" max="10000" value="0">
+      </div>
     </div>
     <figcaption>Projected paths · Symbols enlarged · Spherical moon&nbsp;<a class="cite" href="#ref-4">[4]</a>&nbsp;<a class="cite" href="#ref-5">[5]</a>&nbsp;<a class="cite" href="#ref-6">[6]</a></figcaption>
   </figure>
@@ -157,16 +169,17 @@
     <p class="kicker">02 &nbsp; / &nbsp; Interior</p>
     <h2 id="inside-title">An ocean<br> under ice</h2>
     <p>Cassini watched craters rock back and forth as Enceladus orbited Saturn. The wobble was too large for a rigid moon. A global ocean lets the ice shell move independently of the rock below.&nbsp;<a class="cite" href="#ref-7">[7]</a></p>
-    <div class="layers" role="group" aria-label="Highlight an interior layer">
-      <button data-depth="ice" aria-pressed="false">Ice shell <span>18–22 km thick</span></button>
-      <button data-depth="ocean" aria-pressed="true">Ocean <span>About 50 km deep</span></button>
+    <p class="depth-hint">Select a layer to peel away everything above it.</p>
+    <div class="layers" role="group" aria-label="Select the outermost visible layer">
+      <button data-depth="ice" aria-pressed="true">Ice shell <span>18–22 km thick</span></button>
+      <button data-depth="ocean" aria-pressed="false">Ocean <span>About 50 km deep</span></button>
       <button data-depth="rock" aria-pressed="false">Rocky core <span>180–185 km radius</span></button>
     </div>
-    <p id="depth-fact" aria-live="polite">The model puts about 25 million cubic kilometers of liquid water between the ice and the seafloor.</p>
+    <p id="depth-fact" aria-live="polite">Near the south pole, the model puts the ice at just 1.5–5 km thick. That’s where the jets erupt.</p>
   </div>
   <figure>
     <canvas class="model" id="cutaway" tabindex="0" aria-label="3D cutaway of the moon’s ice, ocean and rocky core. Drag or use arrow keys to turn. Home resets."></canvas>
-    <figcaption>Drag to rotate &nbsp; · &nbsp; Model using average layer depths&nbsp;<a class="cite" href="#ref-8">[8]</a></figcaption>
+    <figcaption>Drag to rotate &nbsp; · &nbsp; Modeled layers at the same scale&nbsp;<a class="cite" href="#ref-8">[8]</a></figcaption>
   </figure>
 </section>
 <section id="plume" class="library replay night" aria-labelledby="plume-title">

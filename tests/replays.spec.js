@@ -24,15 +24,25 @@ for(const width of [1440,320]){
     page.on('pageerror',e=>errors.push(e.message))
     await page.setViewportSize({width,height:width===320?568:900})
     await page.goto('/')
-    await expect(page.locator('#mission-date')).toHaveText('Oct 21, 2015')
+    await expect(page.locator('#orbit-start')).toHaveText('Oct 21')
+    await expect(page.locator('#flyby-date')).toHaveText('Flyby · Oct 28')
+    await expect(page.locator('#jump')).toHaveCount(0)
+    const orbits=JSON.parse(readFileSync('public/observations.json','utf8')).orbits
     await page.locator('.explore').click()
     await expect(page.locator('#encounter')).toHaveValue('E21')
     await expect(page.locator('#encounter option')).toHaveCount(23)
     for(let i=0;i<23;i++){
       const id='E'+i
       await page.locator('#encounter').selectOption(id)
-      await page.locator('#jump').click()
-      await expect(page.locator('#elapsed')).toHaveText(id+' · Flyby')
+      const timeline=page.locator('.timeline')
+      await timeline.scrollIntoViewIfNeeded()
+      const rail=await page.locator('.rail').boundingBox()
+      const marker=await page.locator('.flyby-pin').boundingBox()
+      const offset=marker.x+marker.width/2-rail.x
+      const orbit=orbits[i]
+      expect(offset/rail.width).toBeCloseTo(orbit.encounter/orbit.points.at(-1)[0],3)
+      await page.mouse.click(rail.x+offset,rail.y+1)
+      await expect(timeline.locator('input')).toHaveAttribute('aria-valuetext',new RegExp(id+' flyby'))
       await expect(page.locator('#ship')).toHaveClass('meeting')
       const gap=await page.evaluate(()=>{
         const center=id=>document.querySelector(id).transform.baseVal.getItem(0).matrix
@@ -63,6 +73,16 @@ for(const width of [1440,320]){
     for(const [layer,phrase] of [['ice','1.5–5 km'],['rock','90 °C'],['ocean','25 million']]){
       await page.locator('[data-depth='+layer+']').click()
       await expect(page.locator('#depth-fact')).toContainText(phrase)
+      const view=page.locator('#cutaway')
+      await view.scrollIntoViewIfNeeded()
+      await expect(view).toHaveAttribute('data-visible-shell',layer)
+      // Sample the exposed disk, avoiding the dimension and dashed outlines.
+      const rim=await view.evaluate(canvas=>{
+        const {width:w,height:h}=canvas
+        const ctx=canvas.getContext('2d')
+        return [0.97,0.85,0.6].map(r=>ctx.getImageData(w*(.5-.445*r),h/2,1,1).data[3]>0)
+      })
+      expect(rim).toEqual([layer==='ice',layer!=='rock',true])
     }
     for(const [name,range] of [['Hydrogen','0.4–1.4%'],['Ammonia','0.4–1.3%'],['Carbon dioxide','0.3–0.8%'],['Methane','0.1–0.3%'],['Water vapor','96–99%']]){
       await page.getByRole('button',{name,exact:true}).click()
@@ -74,7 +94,7 @@ for(const width of [1440,320]){
     await play.click()
     await expect.poll(()=>range.inputValue()).not.toEqual('0')
     await play.click()
-    await expect(play).toHaveText('Play')
+    await expect(play).toHaveAttribute('aria-label','Play orbit replay')
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width)
     expect(errors).toEqual([])
   })
@@ -113,4 +133,24 @@ test('Legacy links land on the relevant views',async({page})=>{
     await expect(page).toHaveURL(new RegExp('#'+current+'$'))
     await expect(page.locator('#'+current+' h2')).toBeInViewport()
   }
+})
+
+test('Orbit replay holds at closest pass, advances and wraps without input',async({page})=>{
+  test.setTimeout(45000)
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.goto('/#orbit')
+  const dropdown=page.locator('#encounter')
+  await expect(dropdown).toHaveValue('E21')
+  await page.locator('.system').scrollIntoViewIfNeeded()
+  await expect(page.locator('.timeline')).toHaveClass(/at-pass/,{timeout:18000})
+  await expect(page.locator('.timeline input')).toHaveAttribute('aria-valuetext',/E21 flyby/)
+  await expect(dropdown).toHaveValue('E22',{timeout:18000})
+  await page.locator('.timeline input').press('End')
+  await page.getByLabel('Play orbit replay').click()
+  await expect(dropdown).toHaveValue('E0')
+  await expect(page.locator('#flyby-date')).toHaveText('Flyby · Feb 17')
+  await page.getByLabel('Pause orbit replay').click()
+  const value=await page.locator('.timeline input').inputValue()
+  await page.waitForTimeout(330)
+  expect(await page.locator('.timeline input').inputValue()).toBe(value)
 })
