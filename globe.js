@@ -152,9 +152,9 @@ export function initGlobe(canvas) {
       citation.textContent='['+id+']'
       for (const b of buttons) b.setAttribute('aria-pressed',String(b.dataset.layer===name))
     }
-    const note=failed?'Map unavailable. Select the layer to retry.':
-      state.blend>.01 && state.blend<.99?'Camera + infrared · Blended view':
-      name==='visible'?'Camera mosaic · Ice tint and lighting added':'False color · Red highlights fresher ice, not heat'
+    const note=failed?'Select this map again to reload it.':
+      state.blend>.01 && state.blend<.99?'Blended camera and infrared images':
+      name==='visible'?'Camera images with simulated color and lighting':'In this infrared view, red highlights fresher ice.'
     if (label.textContent!==note) label.textContent=note
   }
 
@@ -228,13 +228,13 @@ export function initGlobe(canvas) {
     if (desired!==name) return
     failed=!ok
     if (ok) state.blend=name==='infrared'?1:0
-    else label.textContent='Map unavailable. Select the layer to retry.'
+    else label.textContent='Select this map again to reload it.'
     update()
   }
   for(const button of buttons) button.onclick=()=>layer(button.dataset.layer)
   load('visible').then(ok=>{
     if (ok) load('infrared')
-    else label.textContent='Map unavailable. Select the layer to retry.'
+    else label.textContent='Select this map again to reload it.'
   })
 
   function move(dx,dy){

@@ -4,11 +4,11 @@ import { scene } from './models.js'
 // moon-centered coordinate system even when the exterior is removed.
 const layers={
   ice: {name:'Ice shell', outer:252, inner:232,
-    fact:'Near the south pole, the model puts the ice at just 1.5–5 km thick. That’s where the jets erupt.'},
+    fact:'The ice thins near the south pole, where the jets erupt. In this model, the shell there is just 1.5–5 km thick.'},
   ocean: {name:'Ocean', outer:232, inner:182,
-    fact:'With the ice removed, the blue layer shows about 25 million cubic kilometers of liquid water surrounding the rocky core.'},
+    fact:'The ocean wraps all the way around the rocky core. At the depth shown here, it holds about 25 million cubic kilometers of water.'},
   rock: {name:'Rocky core', outer:182, inner:0,
-    fact:'The surface of this rocky core is the seafloor. Silica grains caught by Cassini point to water heated above 90 °C where the ocean meets rock.'}
+    fact:'Tiny grains of silica gave scientists a clue to conditions at the seafloor. They suggest water there interacts with rock at temperatures above 90 °C.'}
 }
 const palette=getComputedStyle(document.documentElement)
 const ink=palette.getPropertyValue('--ink').trim()

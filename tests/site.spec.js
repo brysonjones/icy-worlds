@@ -38,7 +38,7 @@ for(const [width,height] of [[1440,900],[1280,720],[1024,768],[768,1024],[390,84
     await expect(page.locator('#map-cite')).toHaveAttribute('href','#ref-3')
     await expect(page.locator('#encounter option')).toHaveCount(23)
     await expect(page.locator('#magnetic,#flybys,#data,#chart')).toHaveCount(0)
-    await expect(page.locator('#references li')).toHaveCount(14)
+    await expect(page.locator('#references li')).toHaveCount(18)
     await expect(page.locator('section:not(#references) a[href^="https"]')).toHaveCount(0)
     expect(await page.locator('.cite').evaluateAll(links=>links.every(a=>
       document.querySelector(a.hash)?.id==='ref-'+a.textContent.slice(1,-1)

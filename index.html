@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Explore Enceladus in 3D, from its frozen surface to the ocean below, through public data from NASA’s Cassini mission." />
+    <meta name="description" content="Follow NASA’s Cassini spacecraft past Enceladus and explore what jets of ice and water vapor reveal about the ocean inside Saturn’s moon." />
     <meta name="theme-color" content="#def2ef" />
     <title>Enceladus · Icy Worlds</title>
     <link rel="icon" href="/mark.svg" /><link rel="preload" as="image" href="/visible.webp" />
@@ -89,7 +89,7 @@
             </div>
           </div>
           <div class="invitation">
-            <p>On this icy moon of Saturn, NASA’s Cassini probe found plumes of water vapor, ice grains and organic compounds erupting from cracks near the south pole.&nbsp;<a class="cite" href="#ref-1">[1]</a></p>
+            <p>Cracks near the south pole of Saturn’s moon Enceladus spray water vapor and ice into space. NASA’s Cassini spacecraft flew through the plume and detected organic compounds.&nbsp;<a class="cite" href="#ref-1">[1]</a></p>
             <a href="#orbit" class="explore">Explore 23 flybys
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M4 12l8 8 8-8"/></svg>
             </a>
@@ -100,10 +100,10 @@
   <div class="story">
     <p class="kicker">01 &nbsp; / &nbsp; Flight path</p>
     <h2 id="orbit-title">Around<br> Saturn</h2>
-    <p>Cassini orbited Saturn in a long oval. Enceladus traced the smaller loop. At the diamond, Cassini swept <strong id="altitude"></strong> above the ice.</p>
+    <p>As Cassini looped around Saturn, its path brought it close to Enceladus again and again. The diamond marks this flyby’s closest approach, <strong id="altitude"></strong> above the ice.</p>
     <label for="encounter">Choose a flyby</label>
     <select id="encounter"></select>
-    <p class="source"><a href="#overview" id="close-up">See this pass up close ↑</a></p>
+    <p class="source"><a href="#overview" id="close-up">Follow Cassini past the moon ↑</a></p>
   </div>
   <figure>
     <div class="legend"><span>Cassini</span><span>Enceladus</span><span>Flyby</span></div>
@@ -161,25 +161,25 @@
         <input type="range" aria-label="Time in Saturn orbit" min="0" max="10000" value="0">
       </div>
     </div>
-    <figcaption>Projected paths · Symbols enlarged · Spherical moon&nbsp;<a class="cite" href="#ref-4">[4]</a>&nbsp;<a class="cite" href="#ref-5">[5]</a>&nbsp;<a class="cite" href="#ref-6">[6]</a></figcaption>
+    <figcaption>This view looks down on Cassini’s orbit. The symbols are enlarged, and the altitude assumes a spherical moon.&nbsp;<a class="cite" href="#ref-4">[4]</a>&nbsp;<a class="cite" href="#ref-5">[5]</a>&nbsp;<a class="cite" href="#ref-6">[6]</a></figcaption>
   </figure>
 </section>
 <section id="interior" class="library replay" aria-labelledby="inside-title">
   <div class="story">
     <p class="kicker">02 &nbsp; / &nbsp; Interior</p>
     <h2 id="inside-title">An ocean<br> under ice</h2>
-    <p>Cassini watched craters rock back and forth as Enceladus orbited Saturn. The wobble was too large for a rigid moon. A global ocean lets the ice shell move independently of the rock below.&nbsp;<a class="cite" href="#ref-7">[7]</a></p>
-    <p class="depth-hint">Select a layer to peel away everything above it.</p>
+    <p>A slight wobble gave the ocean away. By tracking craters in Cassini images, scientists found that the icy shell rocks too far back and forth to be attached to the core. An ocean separates the two.&nbsp;<a class="cite" href="#ref-7">[7]</a></p>
+    <p class="depth-hint">Choose a layer to uncover it.</p>
     <div class="layers" role="group" aria-label="Select the outermost visible layer">
       <button data-depth="ice" aria-pressed="true">Ice shell <span>18–22 km thick</span></button>
       <button data-depth="ocean" aria-pressed="false">Ocean <span>About 50 km deep</span></button>
       <button data-depth="rock" aria-pressed="false">Rocky core <span>180–185 km radius</span></button>
     </div>
-    <p id="depth-fact" aria-live="polite">Near the south pole, the model puts the ice at just 1.5–5 km thick. That’s where the jets erupt.</p>
+    <p id="depth-fact" aria-live="polite">The ice thins near the south pole, where the jets erupt. In this model, the shell there is just 1.5–5 km thick.</p>
   </div>
   <figure>
     <canvas class="model" id="cutaway" tabindex="0" aria-label="3D cutaway of the moon’s ice, ocean and rocky core. Drag or use arrow keys to turn. Home resets."></canvas>
-    <figcaption>Drag to rotate &nbsp; · &nbsp; Modeled layers at the same scale&nbsp;<a class="cite" href="#ref-8">[8]</a></figcaption>
+    <figcaption>Drag to rotate. The model shows all three layers at the same scale.&nbsp;<a class="cite" href="#ref-8">[8]</a></figcaption>
   </figure>
 </section>
 <section id="plume" class="library replay night" aria-labelledby="plume-title">
@@ -187,7 +187,7 @@
     <div><p class="kicker">03 &nbsp; / &nbsp; South pole</p>
       <h2 id="plume-title">From ocean to orbit</h2>
     </div>
-    <p>Four fractures, each about 135 km long, spray ice into space. Some grains fall back as snow. Others escape the moon and feed Saturn’s E ring.&nbsp;<a class="cite" href="#ref-1">[1]</a></p>
+    <p>Near the south pole, four long cracks nicknamed “tiger stripes” cut across the ice. Jets of water vapor and tiny ice grains erupt along these fractures. Some of the ice falls back as snow.&nbsp;<a class="cite" href="#ref-1">[1]</a></p>
   </div>
   <figure>
     <h3>Cassini’s view <small>May 10, 2015</small></h3>
@@ -197,10 +197,10 @@
         <svg aria-hidden="true" viewBox="0 0 20 20"><path class="pause-mark" d="M4 3h4v14H4zm8 0h4v14h-4z"/><path class="play-mark" d="M5 2 18 10 5 18Z"/></svg>
       </button>
     </div>
-    <figcaption><strong>Why does the spray brighten?</strong> In 6½ hours, the Sun’s angle to Cassini shifted just 6° in the moon’s sky. That small change made the grains scatter more sunlight toward the camera, explaining nearly all the brightening.&nbsp;<a class="cite" href="#ref-9">[9]</a></figcaption>
+    <figcaption><strong>Why does the spray brighten?</strong> The answer lies in the lighting. Over 6½ hours, Cassini’s viewing angle relative to the Sun changed by just 6°. The ice grains scattered more sunlight toward the camera, explaining almost all of the change.&nbsp;<a class="cite" href="#ref-9">[9]</a></figcaption>
   </figure>
   <figure>
-    <h3>Inside the spray <small id="jet-count">98 jets</small></h3>
+    <h3>Mapping the jets <small id="jet-count">98 jets</small></h3>
     <div class="jet-view">
       <canvas class="model" id="jets" tabindex="0" aria-label="3D survey of 98 jets near the south pole. Drag or use arrow keys to rotate. Home resets."></canvas>
       <div class="jet-tools">
@@ -210,54 +210,71 @@
         <button id="pole">Pole view</button>
       </div>
     </div>
-    <figcaption><strong>Where do the jets start?</strong> Look down on the pole. The dots line up along four cracks nicknamed “tiger stripes.” Scientists used years of images to estimate these jet directions. Ray lengths are illustrative.&nbsp;<a class="cite" href="#ref-10">[10]</a></figcaption>
+    <figcaption><strong>Where do the jets start?</strong> By comparing images taken from different angles, scientists traced the jets back to the ice. Switch to the pole view to see how the sources line up. The lines show estimated directions, with lengths chosen for clarity.&nbsp;<a class="cite" href="#ref-10">[10]</a></figcaption>
   </figure>
   <div class="reach">
-    <p><strong>Beyond the frame</strong> In 2022, the Webb telescope traced invisible water vapor more than 20 moon diameters into space.&nbsp;<a class="cite" href="#ref-11">[11]</a></p>
-    <div class="extent" role="img" aria-label="Illustration comparing the width of Enceladus with a plume longer than 20 moon diameters.">
-      <svg viewBox="0 0 900 124" aria-hidden="true">
-        <defs>
-          <linearGradient id="fan"><stop stop-color="var(--highlight)"/><stop offset="1" stop-color="var(--highlight)" stop-opacity="0"/></linearGradient>
-          <pattern id="scale" width="40" height="12" x="44" patternUnits="userSpaceOnUse"><path d="M0 0v6" stroke="var(--paper)" stroke-width="3"/></pattern>
-        </defs>
-        <g transform="translate(24 52)">
-          <circle r="20" fill="var(--paper)"/>
-          <path fill="var(--highlight)" d="M-16-12A20 20 0 0 0 18 9Q-4 23-16-12"/>
-          <path fill="none" stroke="var(--sea)" stroke-width="1.5" d="m9-10 5 14M12-13l6 16M7-4l4 12"/>
-        </g>
-        <g fill="url(#fan)">
-          <path opacity=".35" d="M43 52 Q290-16 900 22V83Q300 109 43 52"/>
-          <path opacity=".5" d="M43 52Q220 23 890 28L890 62Q220 92 43 52"/>
-          <path d="M43 52Q240 43 900 47V55Q225 72 43 52"/>
-        </g>
-        <path d="M44 112h816m-9-8 9 8-9 8M44 100v12m200-12v12m200-12v12m200-12v12m200-12v12" stroke="var(--paper)" fill="none" stroke-width="2"/>
-        <rect x="44" y="108" width="800" height="5" fill="url(#scale)"/>
-      </svg>
-      <div><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span></div>
+    <div>
+      <h3>How a moon feeds a ring</h3>
+      <p>Cassini traced much of the ice in Saturn’s faint E ring to Enceladus. The jets hurl some grains fast enough to escape the moon’s gravity and go into orbit around Saturn.&nbsp;<a class="cite" href="#ref-17">[17]</a></p>
+      <p>Five years after Cassini’s mission ended, NASA’s James Webb Space Telescope took a wider look. In November 2022, Webb mapped a plume of water vapor stretching more than 20 times the width of Enceladus.&nbsp;<a class="cite" href="#ref-11">[11]</a></p>
+    </div>
+    <div>
+      <div class="extent" role="img" aria-label="Illustration comparing the width of Enceladus with a plume longer than 20 moon diameters.">
+        <svg viewBox="0 0 900 124" aria-hidden="true">
+          <defs>
+            <linearGradient id="fan"><stop stop-color="var(--highlight)"/><stop offset="1" stop-color="var(--highlight)" stop-opacity="0"/></linearGradient>
+            <pattern id="scale" width="40" height="12" x="44" patternUnits="userSpaceOnUse"><path d="M0 0v6" stroke="var(--paper)" stroke-width="3"/></pattern>
+          </defs>
+          <g transform="translate(24 52)">
+            <circle r="20" fill="var(--paper)"/>
+            <path fill="var(--highlight)" d="M-16-12A20 20 0 0 0 18 9Q-4 23-16-12"/>
+            <path fill="none" stroke="var(--sea)" stroke-width="1.5" d="m9-10 5 14M12-13l6 16M7-4l4 12"/>
+          </g>
+          <g fill="url(#fan)">
+            <path opacity=".35" d="M43 52 Q290-16 900 22V83Q300 109 43 52"/>
+            <path opacity=".5" d="M43 52Q220 23 890 28L890 62Q220 92 43 52"/>
+            <path d="M43 52Q240 43 900 47V55Q225 72 43 52"/>
+          </g>
+          <path d="M44 112h816m-9-8 9 8-9 8M44 100v12m200-12v12m200-12v12m200-12v12m200-12v12" stroke="var(--paper)" fill="none" stroke-width="2"/>
+          <rect x="44" y="108" width="800" height="5" fill="url(#scale)"/>
+        </svg>
+        <div><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span></div>
+        <small>Distance in moon diameters</small>
+      </div>
+      <p><strong>Where does the vapor go?</strong> Using Webb’s infrared observations, astronomers estimate that about 30% of the water stays in a doughnut-shaped cloud along the E ring. The rest spreads throughout the Saturn system.&nbsp;<a class="cite" href="#ref-18">[18]</a></p>
     </div>
   </div>
 </section>
 <section id="chemistry" class="library replay" aria-labelledby="gas-title">
   <div class="story">
     <p class="kicker">04 &nbsp; / &nbsp; Plume chemistry</p>
-    <h2 id="gas-title">A taste of<br> the ocean</h2>
-    <p>Cassini flew through the spray to sample the gas. Almost all of it was water vapor. A trace of hydrogen hinted at hot water reacting with rock on the seafloor.&nbsp;<a class="cite" href="#ref-12">[12]</a></p>
-    <div class="gases" role="group" aria-label="Select a plume gas">
-      <button aria-pressed="true" aria-label="Water vapor">H₂O</button>
-      <button aria-pressed="false" aria-label="Hydrogen">H₂</button>
-      <button aria-pressed="false" aria-label="Carbon dioxide">CO₂</button>
-      <button aria-pressed="false" aria-label="Methane">CH₄</button>
-      <button aria-pressed="false" aria-label="Ammonia">NH₃</button>
+    <h2 id="gas-title">Ingredients<br> for life</h2>
+    <p>With liquid water, chemical energy and even phosphorus, Enceladus is one of the best places to search for life beyond Earth. Cassini’s instruments could identify these ingredients. Whether anything lives in that ocean is still an open question.&nbsp;<a class="cite" href="#ref-15">[15]</a>&nbsp;<a class="cite" href="#ref-16">[16]</a></p>
+    <div class="gases" role="group" aria-label="Highlight a substance in the spray">
+      <button aria-pressed="true" aria-label="Water vapor" style="--dye:#50d9ff">H₂O</button>
+      <button aria-pressed="false" aria-label="Hydrogen" style="--dye:#f8ec61">H₂</button>
+      <button aria-pressed="false" aria-label="Carbon dioxide" style="--dye:#b899ff">CO₂</button>
+      <button aria-pressed="false" aria-label="Methane" style="--dye:#ff86ad">CH₄</button>
+      <button aria-pressed="false" aria-label="Ammonia" style="--dye:#53efa9">NH₃</button>
+      <button aria-pressed="false" aria-label="Phosphorus" style="--dye:#ffab47">P</button>
     </div>
-    <div class="sample" aria-live="polite">
-      <h3 id="gas-name">Water vapor</h3>
-      <p><strong id="amount">96–99%</strong> of plume gas by volume&nbsp;<a class="cite" href="#ref-13">[13]</a></p>
-      <p id="gas-fact">The camera sees ice grains. Cassini’s mass spectrometer could also detect the invisible water vapor around them.</p>
+    <div class="sample">
+      <div class="reading-gas">
+        <h3 id="gas-name">Water vapor</h3>
+        <p><strong id="amount">96–99%</strong> <span id="sample-type">of plume gas by volume</span>&nbsp;<a class="cite" id="sample-source" href="#ref-13">[13]</a></p>
+      </div>
+      <canvas class="model" id="molecule" tabindex="0" aria-label="Water molecule. Drag or use arrow keys to rotate. Home resets."></canvas>
+      <p id="gas-fact"></p>
     </div>
   </div>
   <figure>
-    <canvas class="model" id="molecule" tabindex="0" aria-label="Water molecule. Drag or use arrow keys to rotate. Home resets."></canvas>
-    <figcaption>Drag to rotate &nbsp; · &nbsp; Illustrative molecular shapes&nbsp;<a class="cite" href="#ref-14">[14]</a></figcaption>
+    <div class="spray-view">
+      <canvas class="model" id="spray" tabindex="0" aria-label="South polar jets. Drag or use arrow keys to rotate. Home resets."></canvas>
+      <button id="spray-toggle" aria-label="Pause chemistry animation">
+        <svg aria-hidden="true" viewBox="0 0 20 20"><path class="pause-mark" d="M4 3h4v14H4zm8 0h4v14h-4z"/><path class="play-mark" d="M5 2 18 10 5 18Z"/></svg>
+      </button>
+    </div>
+    <figcaption>Drag to rotate. Colors identify ingredients in the plume. Particle counts and crack outlines are illustrative. <a class="cite" href="#ref-10">[10]</a>&nbsp;<a class="cite" href="#ref-14">[14]</a></figcaption>
   </figure>
 </section>
 <section class="library" id="references" aria-labelledby="ref-title">
@@ -277,10 +294,14 @@
     <li id="ref-12"><a href="https://science.nasa.gov/resource/enceladus-hydrothermal-activity/">Enceladus hydrothermal activity</a><span>NASA/JPL-Caltech · Interpretation of Cassini’s hydrogen detection</span></li>
     <li id="ref-13"><a href="https://doi.org/10.1126/science.aai8703">Cassini finds molecular hydrogen in the Enceladus plume</a><span>Waite et al. · Science, 2017, Table 1 · <a href="https://pds.nasa.gov/ds-view/pds/viewProfile.jsp?dsid=CO-S-INMS-3-L1A-U-V2.0">INMS archive</a></span></li>
     <li id="ref-14"><a href="https://chem.libretexts.org/Bookshelves/Introductory_Chemistry/Introductory_Chemistry_%28CK-12%29/09%3A_Covalent_Bonding/9.15%3A_Molecular_Shapes_-_Lone_Pair%28s%29_on_Central_Atom">Molecular shapes and bond angles</a><span>CK-12 / Chemistry LibreTexts · Idealized ball-and-stick geometry</span></li>
+    <li id="ref-15"><a href="https://www.jpl.nasa.gov/news/nasa-cassini-data-reveals-building-block-for-life-in-enceladus-ocean/">Phosphorus in ice grains from Enceladus</a><span>NASA/JPL · Cassini Cosmic Dust Analyzer · <a href="https://doi.org/10.1038/s41586-023-05987-9">Postberg et al., Nature, 2023</a></span></li>
+    <li id="ref-16"><a href="https://www.esa.int/articles/saturn-s-moon-enceladus-top-target-for-esa">Why search for life on Enceladus?</a><span>ESA · Voyage 2050 ocean world mission priorities, 2024 · <a href="https://www.jpl.nasa.gov/news/nasa-missions-provide-new-insights-into-ocean-worlds-in-our-solar-system/">NASA/JPL on Cassini’s search for habitable conditions</a></span></li>
+    <li id="ref-17"><a href="https://science.nasa.gov/mission/cassini/science/rings/">The source of Saturn’s E ring</a><span>NASA · Cassini ring observations</span></li>
+    <li id="ref-18"><a href="https://science.nasa.gov/missions/webb/webb-maps-surprisingly-large-plume-jetting-from-saturns-moon-enceladus/">Webb maps the plume and the water cloud around Saturn</a><span>NASA · NIRSpec measurements and water distribution estimates, 2023</span></li>
   </ol>
 </section>
 <footer class="library">
-  <p>Independent project using public mission data. <a href="https://github.com/brysonjones/icy-worlds">GitHub ↗</a></p>
+  <p>Icy Worlds is an independent project built with public mission data. <a href="https://github.com/brysonjones/icy-worlds">GitHub ↗</a></p>
   <a href="#overview">Back to Enceladus ↑</a>
 </footer>
     </main>

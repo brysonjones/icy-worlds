@@ -1,3 +1,4 @@
+import { spray } from './spray.js'
 // Plume mixing ratios by volume from Waite et al. (2017), Table 1.
 // Geometry illustrates molecular structure. Bond lengths and atom sizes are illustrative.
 const rad=Math.PI/180
@@ -8,17 +9,19 @@ const height=Math.sqrt((Math.cos(107*rad)+.5)/1.5)
 const pyramid=[0,120,240].map(a=>[
   Math.sqrt(1-height**2)*Math.cos(a*rad),height,Math.sqrt(1-height**2)*Math.sin(a*rad)
 ])
-const gases=[
+const substances=[
   ['Water vapor','96–99%','O','H',[-1,1].map(s=>[s*Math.sin(52.25*rad),Math.cos(52.25*rad),0]),
-    'The camera sees ice grains. Cassini’s mass spectrometer could also detect the invisible water vapor around them.'],
+    'Cassini’s cameras saw the ice grains. Its mass spectrometer sampled the invisible gas traveling with them. Nearly all of it was water vapor.'],
   ['Hydrogen','0.4–1.4%','H','H',[[1,0,0]],
-    'On Earth, some microbes use hydrogen for energy. Its presence shows a possible energy source on Enceladus. Whether anything uses it remains unknown.'],
+    'Hot water reacting with rock beneath the ocean may produce hydrogen. On Earth, some microbes use it for energy.'],
   ['Carbon dioxide','0.3–0.8%','C','O',[[-1,0,0],[1,0,0]],
-    'Carbon dioxide and hydrogen can react to form methane and water. Cassini found all four molecules in the plume.'],
+    'On Earth, some microbes combine carbon dioxide with hydrogen to make methane. Cassini detected all three gases in the plume.'],
   ['Methane','0.1–0.3%','C','H',tetrahedron,
-    'One carbon atom sits between four hydrogen atoms. Cassini could identify the methane, but its origin remains an open question.'],
+    'Both microbes and geological processes can produce methane. Cassini couldn’t tell what made it here.'],
   ['Ammonia','0.4–1.3%','N','H',pyramid,
-    'Ammonia carries nitrogen from the moon’s interior. Dissolved in water, it can lower the freezing point.']
+    'Ammonia acts like antifreeze. When it dissolves in water, it lowers the temperature at which the water freezes.'],
+  ['Phosphorus','Phosphates','P','O',tetrahedron,
+    'Scientists found phosphates in some of the ice grains Cassini collected in Saturn’s E ring. On Earth, cells use phosphorus to build DNA and transfer energy.']
 ]
 
 const palette=getComputedStyle(document.documentElement)
@@ -26,7 +29,7 @@ const color=token=>palette.getPropertyValue('--'+token).trim()
 const ink=color('ink'), paper=color('paper')
 const atomStyle={
   H:[color('highlight'),.275,ink], O:[color('accent'),.43,paper],
-  C:[ink,.41,paper], N:[color('overlay'),.42,ink]
+  P:[color('highlight'),.46,ink], C:[ink,.41,paper], N:[color('overlay'),.42,ink]
 }
 
 function drawAtom(ctx,{x,y,r,element}) {
@@ -71,7 +74,7 @@ export function chemistry() {
     canvas.width=Math.round(w*ratio)
     canvas.height=Math.round(h*ratio)
     ctx.setTransform(ratio,0,0,ratio,w*ratio/2,h*ratio/2)
-    const [,,center,outer,neighbors]=gases[index]
+    const [,,center,outer,neighbors]=substances[index]
     const points=[[0,0,0],...neighbors]
     const offset=[0,1,2].map(i=>(Math.max(...points.map(p=>p[i]))+Math.min(...points.map(p=>p[i])))/2)
     const scale=Math.min(w*.39,h*.46)
@@ -114,17 +117,30 @@ export function chemistry() {
   }
   function select(i) {
     index=i
-    yaw=[.32,.4,.26,.43,.35][index]
-    pitch=[-.33,.3,.25,-.34,-.58][index]
-    const [name,amount,,,,fact]=gases[i]
+    yaw=[.32,.4,.26,.43,.35,.6][index]
+    pitch=[-.33,.3,.25,-.34,-.58,-.38][index]
+    const [name,amount,center,,,fact]=substances[i]
+    const ice=center==='P'
+    document.querySelector('#sample-type').textContent=ice?'in ice grains':'of plume gas by volume'
+    const source=document.querySelector('#sample-source')
+    source.href=ice?'#ref-15':'#ref-13'
+    source.textContent=ice?'[15]':'[13]'
     buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)))
     document.querySelector('#gas-name').textContent=name
     document.querySelector('#amount').textContent=amount
     document.querySelector('#gas-fact').textContent=fact
-    canvas.setAttribute('aria-label',name+' molecule. Drag or use arrow keys to rotate. Home resets.')
+    if(name==='Hydrogen') {
+      const link=document.createElement('a')
+      link.href='#ref-12'
+      link.className='cite'
+      link.textContent='[12]'
+      document.querySelector('#gas-fact').append(' ',link)
+    }
+    canvas.setAttribute('aria-label',(ice?'Phosphate group':name+' molecule')+'. Drag or use arrow keys to rotate. Home resets.')
     update()
   }
-  buttons.forEach((b,i)=>b.onclick=()=>select(i))
+  const highlight=spray(buttons,select,substances.map(([,,center,,shape])=>center==='P'?null:shape))
+  buttons.forEach((b,i)=>b.onclick=()=>highlight(i))
   canvas.onpointerdown=e=>{
     if(!e.isPrimary) return
     canvas.setPointerCapture(e.pointerId)
