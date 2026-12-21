@@ -33,6 +33,26 @@ To reproduce the trajectory samples and packed mesh, install NumPy and SpiceyPy 
 
 Run `python3 scripts/observations.py /tmp/icy-cache` after generating the flyby samples. This requires NumPy, SpiceyPy and FFmpeg with WebP support. The script downloads mission files into the specified cache, then writes [the time series](public/observations.json) and [the frame sheet](public/plume.webp). Each trajectory row holds elapsed seconds, Cassini x and y, then Enceladus x and y in projected kilometers. Source kernels and the original NASA movie stay outside the site.
 
+## Terrain and time series
+
+- [Heat along the fault](https://icy-worlds.pages.dev/#terrain) uses a 72 km square south polar stereographic patch around Baghdad Sulcus. The WebGL mesh uses a smoothed, downsampled Schenk & McKinnon elevation grid referenced to the authors’ ellipsoid. Height is exaggerated 5× for visibility. The fallback offers a rotating flat map. The thermal layer retains the published CIRS false colors inside the scan. Its registration to the ISS mosaic is a similarity fit to matching features, with residual uncertainty from the imagery and the original scan alignment. Color encodes emitted radiation, which depends on temperature and the area emitting it. The 21 diamonds come from the subset of Baghdad jet coordinates in this crop. They are projected annotations. Ray lengths and moving particles are illustrative.
+- [The pull of Saturn](https://icy-worlds.pages.dev/#tides) replays one idealized cycle. The dot positions are a manual sampling of resolved marker centers from NASA plot PIA17187. Overlapping points and error bars are omitted. Both series use their original vertical positions on a plot without numeric brightness units. The diagram exaggerates eccentricity and shows a possible flexing mechanism. Its opening and spray cycle are schematic, independent of the plotted points.
+- [Through the plume](https://icy-worlds.pages.dev/#starlight) reads the original big-endian UVIS high-speed photometer counts in rows 221000 through 228999 (zero-based). Sampling follows the 2 ms integration and sampling interval in the label and [Hansen et al.](https://www.lpi.usra.edu/meetings/lpsc2008/pdf/2014.pdf). The label’s start/stop duration conflicts with the row count, so the display uses elapsed time in this window only. Each 0.1 second bin is divided by a linear baseline fitted to the outer three seconds on each side. The gas stream shapes illustrate the reported interpretation. No gas density has been inferred from an individual bin.
+- [A glow on Saturn](https://icy-worlds.pages.dev/#aurora) uses an ideal dipole to illustrate the magnetic link. The model is independent of the three cropped UVIS polar frames from Aug. 26, 2008. The white boxes and incomplete final coverage are in NASA’s frames. The radio clip comes from a separate November 2009 encounter. Bars show the RMS amplitude of the published audio.
+
+### Rebuild the science assets
+
+The browser-ready derivatives in `public/science` are committed. To reproduce them, run `python3 scripts/science.py /path/to/data` with NumPy, Pillow, OpenCV and FFmpeg. Save the following source files locally under the indicated names. The large GeoTIFFs stay outside the repository.
+
+| File | Public source |
+| --- | --- |
+| `m` | [Schenk & McKinnon ISS mosaic, 100 m](https://asc-astropedia.s3.us-west-2.amazonaws.com/Enceladus/Cassini/Enceladus_Cassini_mosaic_global_100m_schenk2024.tif) |
+| `dem.tif` | [Schenk & McKinnon elevation grid, 200 m](https://asc-astropedia.s3.us-west-2.amazonaws.com/Enceladus/Cassini/Enceladus_Cassini_DEM_global_200m_schenk2024.tif) |
+| `thermal.jpg` | [PIA11696](https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia11/pia11696/PIA11696.jpg) |
+| `hsp.dat` | [COUVIS_0021 HSP2007_297_16_59](https://pds-rings.seti.org/holdings/volumes/COUVIS_0xxx/COUVIS_0021/DATA/D2007_297/HSP2007_297_16_59.DAT) |
+| `a640` | [NASA UVIS footprint movie](https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia13/pia13764/PIA13764_spotmovie20110304-640.mp4) |
+| `hiss.mp4` | [NASA RPWS audio source](https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia13/pia13766/PIA13766_hiss20110414-640.mp4) |
+
 ## Data and interpretation
 
 | Layer | Source | Treatment |
@@ -41,7 +61,7 @@ Run `python3 scripts/observations.py /tmp/icy-cache` after generating the flyby 
 | Infrared | [PIA24027](https://science.nasa.gov/photojournal/enceladus-in-the-infrared-map-view/), NASA/JPL-Caltech/University of Arizona/LPG/CNRS/University of Nantes/Space Science Institute | VIMS and ISS false-color composite resampled to 2048 × 1024 with mild limb shading. Red highlights fresher ice. Temperature needs separate CIRS observations. |
 | Flybys | [PDS Atmospheres Node event summary](https://pds-atmospheres.nmsu.edu/data_and_services/atmospheres_data/Cassini_PDS3/logs/Enceladus_EventsTable.htm), 110818 reference trajectory v4 | Transcribed numbered E0–E22 rows into [CSV](public/flybys.csv), converting dates to ISO. The event dates and speeds set search windows for trajectory reconstruction. |
 
-The 3D view maps observations onto a sphere. It does not measure elevation or simulate the Sun's actual position. Both mosaics combine multiple encounters and have uneven coverage. They support visual comparison, not precise change detection. The flight plan values can differ from reconstructed trajectories. For exact geometry, use [archived SPICE kernels](https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/).
+The opening 3D view maps observations onto a sphere. It does not measure elevation or simulate the Sun's actual position. Both mosaics combine multiple encounters and have uneven coverage. They support visual comparison, not precise change detection. The flight plan values can differ from reconstructed trajectories. For exact geometry, use [archived SPICE kernels](https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/).
 
 ### More public observations
 

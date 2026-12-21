@@ -28,6 +28,7 @@
           <nav class="mast-nav" aria-label="Main">
             <a href="#orbit">Flybys</a>
             <a href="#plume">Plumes</a>
+            <a class="landscape-link" href="#terrain">Terrain</a>
             <a href="#references">References</a>
           </nav>
         </header>
@@ -287,6 +288,93 @@
     <p><strong>In the ice.</strong> Cassini found sodium chloride (table salt) and sodium carbonate in icy grains. In grains collected close to the moon, scientists also found evidence of two families of organic compounds called esters and ethers.&nbsp;<a class="cite" href="#ref-15">[15]</a>&nbsp;<a class="cite" href="#ref-20">[20]</a></p>
   </div>
 </section>
+<section class="library replay night lab" id="terrain" aria-labelledby="terrain-title">
+  <div class="story">
+    <p class="kicker">05 &nbsp; / &nbsp; Thermal imaging</p>
+    <h2 id="terrain-title">Heat along<br> the fault</h2>
+    <p>Some of the warmest ice Cassini found lies along Baghdad Sulcus, one of the tiger stripes. In places, the heat escaping from below is concentrated in a band less than a kilometer wide.&nbsp;<a class="cite" href="#ref-21">[21]</a></p>
+    <div class="layer-choice" role="group" aria-label="Terrain layer">
+      <button data-relief="surface" aria-pressed="false">Surface</button>
+      <button data-relief="relief" aria-pressed="false">Elevation</button>
+      <button data-relief="heat" aria-pressed="true">Heat</button>
+    </div>
+    <div class="terrain-key">
+      <div class="scale" data-scale="heat"><span>Weaker</span><i></i><span>Stronger</span></div>
+      <p id="layer-note">Color shows thermal emission where Cassini scanned. Gray areas have no thermal overlay.</p>
+    </div>
+  </div>
+  <figure>
+    <div class="landscape">
+      <canvas id="ridge" tabindex="0" aria-label="3D view of Baghdad Sulcus. Drag horizontally or use left and right arrows to turn. Home resets."></canvas>
+      <span class="landmark">Baghdad Sulcus</span>
+      <span class="vent-key">Jet source</span>
+    </div>
+    <div class="player" data-name="terrain flight">
+      <span>Drag to turn</span>
+      <button id="plume-axes" aria-pressed="true">Jets</button>
+      <button id="viewpoint" aria-pressed="false">Fly low</button>
+    </div>
+    <figcaption>Cassini images over stereo topography. Relief exaggerated 5×. Heat and jet locations are approximate. Jet lengths are illustrative.&nbsp;<a class="cite" href="#ref-22">[22]</a>&nbsp;<a class="cite" href="#ref-9">[9]</a></figcaption>
+  </figure>
+</section>
+<section class="library replay lab" id="tides" aria-labelledby="tides-title">
+  <div class="story">
+    <p class="kicker">06 &nbsp; / &nbsp; Tidal forces</p>
+    <h2 id="tides-title">The pull<br> of Saturn</h2>
+    <p>Enceladus circles Saturn in about 33 hours. As the distance changes, Saturn’s gravity flexes the icy shell. The fractures can widen and narrow, changing how much material escapes.&nbsp;<a class="cite" href="#ref-23">[23]</a></p>
+    <p>Across many orbits, Cassini saw the plume shine most brightly when the moon was near its farthest point from Saturn.&nbsp;<a class="cite" href="#ref-24">[24]</a></p>
+  </div>
+  <figure>
+    <canvas id="tide-model" aria-label="Schematic orbit of Enceladus beside a magnified section of a flexing fracture."></canvas>
+    <div class="graph-label">Plume brightness <span class="chart-key"><b>ISS</b><b>VIMS</b></span></div>
+    <canvas id="tide-graph" aria-label="Cassini brightness observations by orbital phase. The observations peak near the middle of the orbit."></canvas>
+    <div class="player" data-name="tidal cycle">
+      <input type="range" aria-label="Position in Enceladus’s orbit" min="0" max="1000">
+      <span>Closest</span><span>Farthest</span><span>Closest</span>
+    </div>
+    <figcaption>Dots trace selected camera and infrared measurements from NASA’s plot. The diagram exaggerates the orbit and the motion of the ice. The spray is illustrative.&nbsp;<a class="cite" href="#ref-24">[24]</a></figcaption>
+  </figure>
+</section>
+<section class="library replay night lab" id="starlight" aria-labelledby="star-title">
+  <div class="story">
+    <p class="kicker">07 &nbsp; / &nbsp; Ultraviolet light</p>
+    <h2 id="star-title">Through<br> the plume</h2>
+    <p>On Oct. 24, 2007, Cassini watched a star in Orion’s Belt slip behind the plume. Water vapor absorbed some of the star’s ultraviolet light. Brief dips in the signal revealed four denser streams of gas.&nbsp;<a class="cite" href="#ref-25">[25]</a></p>
+    <p>Cassini counted photons every two milliseconds. In this 16-second stretch, the ultraviolet signal fell by about 10% at its deepest dip.&nbsp;<a class="cite" href="#ref-26">[26]</a></p>
+  </div>
+  <figure>
+    <canvas id="occultation" aria-label="Illustration of Zeta Orionis passing behind the plume, synchronized with the measured starlight below."></canvas>
+    <div class="graph-label">Starlight received <output id="transmission"></output></div>
+    <canvas id="light-curve" aria-label="Measured ultraviolet signal relative to unobscured starlight, over 16 seconds."></canvas>
+    <div class="player" data-name="star crossing">
+      <input type="range" aria-label="Time in the star crossing" min="0" max="1000">
+      <span>0 s</span><span>4 s</span><span>8 s</span><span>12 s</span><span>16 s</span>
+    </div>
+    <figcaption>Illustrated crossing above Cassini’s measured light curve. Each point averages 0.1 seconds of data. The unobscured star sets the 100% level.</figcaption>
+  </figure>
+</section>
+<section class="library replay lab" id="aurora" aria-labelledby="aurora-title">
+  <div class="story">
+    <p class="kicker">08 &nbsp; / &nbsp; Magnetic connection</p>
+    <h2 id="aurora-title">A glow<br> on Saturn</h2>
+    <p>As Enceladus moves through Saturn’s magnetic field, electrons travel along the field lines. Where they strike Saturn’s upper atmosphere, a small patch of ultraviolet light appears near the north pole.&nbsp;<a class="cite" href="#ref-27">[27]</a></p>
+    <div class="sound">
+      <button id="listen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l5-4v14l-5-4H2zM15 8q4 4 0 8M18 5q7 7 0 14"/></svg><span>Listen to the signal</span></button>
+      <canvas id="wave" aria-hidden="true"></canvas>
+      <audio id="hiss" preload="none" src="/science/hiss.mp3"></audio>
+    </div>
+    <p class="fine">Cassini recorded this radio signal on Nov. 21, 2009. NASA converted it into an audible hiss.&nbsp;<a class="cite" href="#ref-28">[28]</a></p>
+  </div>
+  <figure>
+    <canvas id="connection" tabindex="0" aria-label="Three-dimensional model of a magnetic field line linking Enceladus to Saturn. Drag or use arrow keys to turn."></canvas>
+    <div class="player" data-name="magnetic field model"><span>Drag to turn</span><span>Model · sizes exaggerated</span></div>
+    <div class="footprint">
+      <div class="uv-frames" role="img" aria-label="Three Cassini ultraviolet views of Saturn’s north pole. White boxes mark the moving spot."></div>
+      <div class="epochs"><span>03:00</span><span>04:20</span><span>08:02 UTC</span></div>
+    </div>
+    <figcaption>Aug. 26, 2008. The white boxes follow the spot for five hours. Cassini captured only part of the pole in the last exposure.&nbsp;<a class="cite" href="#ref-29">[29]</a></figcaption>
+  </figure>
+</section>
 <section class="library" id="references" aria-labelledby="ref-title">
   <h2 id="ref-title">References</h2>
   <ol>
@@ -310,6 +398,15 @@
     <li id="ref-18"><a href="https://doi.org/10.1126/sciadv.aee7256">How freezing affects the chemistry of ice grains</a><span>Postberg et al. · Science Advances, 2026 · Uncertainties in ocean concentration estimates</span></li>
     <li id="ref-19"><a href="https://www.nasa.gov/missions/cassini/nasa-study-finds-life-sparking-energy-source-and-molecule-at-enceladus/">Hydrogen cyanide in the plume</a><span>NASA/JPL · Reanalysis of Cassini mass spectra, 2023</span></li>
     <li id="ref-20"><a href="https://doi.org/10.1038/s41550-025-02655-y">Organic compounds in freshly ejected ice grains</a><span>Nature Astronomy, 2025 · <a href="https://www.jpl.nasa.gov/news/nasa-cassini-study-finds-organics-fresh-from-ocean-of-enceladus/">NASA/JPL analysis of Cassini dust measurements</a></span></li>
+    <li id="ref-21"><a href="https://www.jpl.nasa.gov/images/pia11696-enceladus-warm-baghdad-sulcus/">Enceladus’ Warm Baghdad Sulcus · PIA11696</a><span>NASA/JPL/Space Science Institute · Cassini CIRS and ISS, Nov. 21, 2009</span></li>
+    <li id="ref-22"><a href="https://astrogeology.usgs.gov/search/map/enceladus-cassini-global-dem-200m-schenk">Enceladus elevation model</a><span>Schenk &amp; McKinnon · USGS Astrogeology, 2024 · 200 m elevation grid and <a href="https://astrogeology.usgs.gov/search/map/enceladus-cassini-global-mosaic-100m-schenk">100 m Cassini image mosaic</a></span></li>
+    <li id="ref-23"><a href="https://science.nasa.gov/missions/cassini/cracks-on-enceladus-open-and-close-under-saturns-pull/">Tidal stresses on the south polar fractures</a><span>NASA/JPL · Tidal model and <a href="https://www.jpl.nasa.gov/images/pia17039-enceladus-on-and-off/">Cassini VIMS observations</a></span></li>
+    <li id="ref-24"><a href="https://science.nasa.gov/resource/enceladus-plume-brightness-variations/">Plume brightness over an orbit · PIA17187</a><span>NASA/JPL · ISS and VIMS · <a href="https://doi.org/10.1088/0004-6256/148/3/46">Nimmo, Porco &amp; Mitchell, 2014</a></span></li>
+    <li id="ref-25"><a href="https://science.nasa.gov/photojournal/stellar-data-on-plume/">Zeta Orionis behind the plume · PIA10354</a><span>NASA/JPL/University of Colorado · <a href="https://doi.org/10.1038/nature07542">Hansen et al., Nature, 2008</a></span></li>
+    <li id="ref-26"><a href="https://pds-rings.seti.org/holdings/volumes/COUVIS_0xxx/COUVIS_0021/DATA/D2007_297/HSP2007_297_16_59.LBL">UVIS high-speed photometer time series</a><span>NASA Planetary Data System · Oct. 24, 2007 · <a href="https://pds-rings.seti.org/holdings/volumes/COUVIS_0xxx/COUVIS_0021/DATA/D2007_297/HSP2007_297_16_59.DAT">Photon counts (binary)</a></span></li>
+    <li id="ref-27"><a href="https://science.nasa.gov/photojournal/saturn-and-enceladus-electrical-link/">Saturn and Enceladus electrical link · PIA13897</a><span>NASA/JPL/University of Iowa · Magnetic field and charged particle observations</span></li>
+    <li id="ref-28"><a href="https://science.nasa.gov/photojournal/hiss-from-aurora-caused-by-enceladus/">Auroral hiss · PIA13766</a><span>NASA/JPL/University of Iowa · Cassini Radio and Plasma Wave Science, 2009</span></li>
+    <li id="ref-29"><a href="https://science.nasa.gov/photojournal/movie-of-enceladus-footprint-on-saturn/">Enceladus’s ultraviolet footprint · PIA13764</a><span>NASA/JPL/University of Colorado/Central Arizona College · Cassini UVIS, 2008</span></li>
   </ol>
 </section>
 <footer class="library">

@@ -1,0 +1,99 @@
+.lab { grid-template-columns:minmax(0, .81fr) minmax(0,1.3fr); gap:5vw; }
+.lab h2 { font-size:clamp(44px,5.4vw,88px); }
+.lab canvas { width:100%; display:block; }
+.lab figure { position:relative; }
+.lab figcaption,.lab .story>p.fine { font-size:clamp(14px,1.11vw,17px); line-height:1.45; margin-top:1em; text-wrap:pretty; }
+.lab [tabindex] { cursor:grab; touch-action:pan-y; }
+.lab [tabindex]:active { cursor:grabbing; }
+.landscape { position:relative; background:#082f49; overflow:hidden; }
+#ridge { aspect-ratio:1.36; }
+.landmark,.vent-key {
+  position:absolute; top:16px; pointer-events:none; font-size:clamp(12px,1vw,16px); font-weight:750;
+  text-shadow:0 1px 4px var(--ink),0 0 6px var(--ink);
+}
+.landmark { left:16px; }
+.vent-key { right:16px; }
+.vent-key::before { content:''; display:inline-block; width:.54em; height:.54em; transform:rotate(45deg); background:var(--paper); outline:2px solid var(--ink); margin-right:.55em; }
+.layer-choice { display:flex; margin:1.6em 0 1em; border-bottom:1px solid var(--line); }
+.layer-choice button { flex:1; padding:0; border:0; border-bottom:3px solid transparent; }
+.layer-choice button:hover,.layer-choice button[aria-pressed=true] { background:none; color:var(--highlight); border-color:currentColor; }
+.terrain-key { min-height:6.25em; }
+.terrain-key p { margin:.7em 0 0; font-size:clamp(15px,1.18vw,19px); }
+.scale { display:flex; align-items:center; gap:1em; font-size:14px; font-weight:650; }
+.scale i { flex:1; height:7px; background:linear-gradient(90deg,#54418d,#a7345d,#e77135,#fff9ad); }
+.scale[data-scale=relief] i { background:linear-gradient(90deg,#1949ae,#78d6be,#def2ef); }
+.scale[data-scale=surface] i { background:linear-gradient(90deg,#203a4c,#def2ef); }
+.lab .player { display:flex; position:relative; gap:1em; align-items:center; margin-top:12px; font-size:clamp(13px,1.04vw,16px); min-height:44px; font-weight:600; }
+.lab .player button:last-child,.lab .player span:last-child { margin-left:auto; }
+.lab .toggle {
+  display:grid; place-items:center; width:44px; min-width:44px; height:44px; border-radius:50%; padding:0;
+  color:var(--action); border-color:currentColor;
+}
+.lab .toggle svg { width:17px; fill:currentColor; }
+.lab .toggle .go,.lab .toggle[data-paused] .stop { display:none; }
+.lab .toggle[data-paused] .go { display:block; }
+.lab .toggle:hover { color:var(--contrast); border-color:var(--action); }
+#viewpoint { border:0; padding:0 5px; color:var(--highlight); text-decoration:underline; text-underline-offset:5px; }
+#viewpoint:hover { color:var(--paper); background:none; }
+#tide-model,#occultation { aspect-ratio:2.03; }
+#tide-graph,#light-curve { aspect-ratio:5.35; min-height:88px; }
+.graph-label { display:flex; align-items:center; justify-content:space-between; font-weight:750; margin:.6em 0 .35em; font-size:clamp(15px,1.28vw,19px); }
+.chart-key { display:flex; gap:1.15em; font-size:13px; }
+.chart-key b:before { content:''; display:inline-block; background:var(--accent); width:8px; height:8px; border-radius:50%; margin-right:.4em; }
+.chart-key b+b::before { background:transparent; border:1.5px solid var(--sea); }
+#transmission { color:var(--highlight); font-variant-numeric:tabular-nums; }
+#tides .player,#starlight .player { justify-content:space-between; padding:18px 8px 0 60px; margin-top:0; gap:0; }
+.lab .player:has(input) span:last-child { margin:0; }
+.lab .player:has(input) .toggle { position:absolute; left:0; top:2px; }
+.lab input[type=range] {
+  position:absolute; margin:0; left:52px; width:calc(100% - 52px); cursor:pointer;
+  height:38px; top:-11px; appearance:none; background:none; color:var(--action); z-index:1;
+}
+.lab input::-webkit-slider-runnable-track { height:2px; background:var(--line); }
+.lab input::-webkit-slider-thumb { appearance:none; background:currentColor; width:16px; height:16px; border-radius:50%; margin-top:-7px; }
+.lab input::-moz-range-track { height:2px; background:var(--line); }
+.lab input::-moz-range-thumb { background:currentColor; width:16px; height:16px; border-radius:50%; border:0; }
+#connection { aspect-ratio:1.9; }
+#aurora .player { margin-top:0; }
+.footprint { margin:1em auto 0; border-top:1px solid var(--line); padding-top:1.45em; }
+.uv-frames { width:100%; aspect-ratio:3; background:url('/science/footprints.webp') center/100% no-repeat; mask-image:radial-gradient(circle closest-side,black 98%,transparent 100%); mask-size:33.33333% 100%; }
+.epochs { display:flex; font-size:14px; font-variant-numeric:tabular-nums; font-weight:700; margin-top:.5em; }
+.epochs span { text-align:center; flex:1; }
+.sound { display:flex; align-items:center; margin-top:1.6em; padding:1em 0; gap:1.1em; border-block:1px solid var(--line); }
+#listen { display:flex; align-items:center; gap:.5em; white-space:nowrap; padding:0; min-width:164px; color:var(--accent); border:0; }
+#listen:hover { background:none; color:var(--sea); }
+#listen svg { width:23px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round; }
+#wave { flex:1; min-width:0; height:49px; width:0; }
+@media(max-width:850px) {
+  .lab { grid-template-columns:minmax(0,1fr); gap:1em; }
+  .lab .story { display:contents; }
+  .lab .kicker { margin-bottom:0; }
+  .lab .story>p:not(.kicker),.lab .story>p.fine { margin:0; }
+  .lab figure { grid-row:4; }
+  .lab h2 { font-size:clamp(40px,9.4vw,68px); }
+  .lab .story h2 br { display:none; }
+  .terrain-key { min-height:5em; }
+  .layer-choice,.sound { margin:0; }
+  .lab figcaption { margin-top:.75em; }
+  .lab figure { max-width:660px; }
+  .lab #tide-model,.lab #occultation { aspect-ratio:1.82; }
+  #connection { aspect-ratio:1.64; }
+  #ridge { aspect-ratio:1.17; }
+}
+@media(max-width:440px) {
+  .lab .player { font-size:12px; gap:8px; }
+  .lab .toggle { width:40px; min-width:40px; }
+  .lab #viewpoint { font-size:14px; }
+  .landmark { top:10px; left:10px; }
+  .vent-key { top:10px; right:10px; }
+  .chart-key,.epochs { font-size:12px; }
+}
+.markers { position:absolute; inset:0; pointer-events:none; height:100%; }
+@media(max-width:600px) { .mast-nav .landscape-link { display:none; } }
+#plume-axes { border:none; padding:0 5px; font-size:inherit; margin-left:auto; }
+#plume-axes::before { content:''; display:inline-block; width:.58em; height:.58em; border:1px solid currentColor; border-radius:50%; margin-right:.45em; }
+#plume-axes[aria-pressed=true]::before { background:currentColor; }
+#plume-axes[aria-pressed=true] { color:var(--highlight); }
+#plume-axes:hover { background:none; color:var(--paper); }
+#terrain #viewpoint { margin-left:0; }
+#viewpoint[hidden],#plume-axes[hidden] { display:none; }
